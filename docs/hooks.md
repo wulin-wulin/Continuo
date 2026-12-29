@@ -7,7 +7,7 @@
 3. 逐项查看 `SessionStart`、`UserPromptSubmit`、`Stop`、`Interrupt`。这四个事件都应调用本工作区的 `scripts/hooks.py`。内置版用本项目的 `.continuo/python/python.exe`，ZIP 版用系统的 `python`。
 4. 核对脚本和路径后，只对你认可的命令选择信任，并保持启用。在同一工作区新开对话。
 
-如果命令指向不认识的路径，先用安装器的「检查工作区」核对。更换目录或更新配置后，请再次审阅。详见 [Codex 官方说明](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)。
+在 Continuo 中，点项目旁的「… → 留档设置」可随时查看状态和步骤。如果命令指向不认识的路径，先用同一菜单中的「检查工作区」核对。更换目录或更新配置后，请再次审阅。详见 [Codex 官方说明](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)。
 
 ## 确认是否收到事件
 

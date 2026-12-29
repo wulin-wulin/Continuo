@@ -1,4 +1,4 @@
-"""Build the single-file WPF workspace installer using the Windows .NET Framework compiler."""
+"""Compile the desktop client, then wrap the verified binary in a standalone installer."""
 
 import hashlib
 import os
@@ -20,11 +20,24 @@ SOURCES = (
     "windows/WorkspaceLocations.cs",
     "windows/Setup.cs",
     "windows/Setup.xaml",
+    "windows/Theme.cs",
+    "windows/Checks.xaml",
+    "windows/Shell.xaml",
+    "windows/Deployment.cs",
+    "windows/Installer.cs",
+    "windows/Installer.xaml",
+    "windows/Projects.cs",
+    "windows/Home.cs",
+    "windows/Home.xaml",
     "windows/app.manifest",
 )
-BRANDING = ("assets/continuo.ico", "assets/continuo.png")
+BRANDING = (
+    "assets/continuo.ico", "assets/continuo.png", "windows/BrandDark.png",
+    "windows/Harbor.png", "windows/HarborDark.png",
+)
 REFERENCES = (
     "System.Xaml",
+    "System.Web.Extensions",
     "System.Windows.Forms",
     "System.IO.Compression",
     "WPF/WindowsBase",
@@ -67,8 +80,9 @@ def build(root=ROOT):
         raise RuntimeError("图形安装器需要在 Windows 上构建。")
     runtime = fetch_runtime.read(root)
     version, _ = package.collect(root)
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise RuntimeError("Windows 版本号请使用三段数字。")
+    numeric = version.partition("-")[0]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", numeric):
+        raise RuntimeError("Windows 版本号需要三段数字，可附加预览版标识。")
     for f in SOURCES + BRANDING:
         package.check_path(root, f)
     archive, checksum = package.build(root)
@@ -82,9 +96,9 @@ def build(root=ROOT):
         stage = Path(folder)
         (stage / "Version.cs").write_text(
             'using System.Reflection;\n[assembly: AssemblyProduct("Continuo")]\n'
-            '[assembly: AssemblyTitle("Continuo 工作区助手")]\n'
-            f'[assembly: AssemblyVersion("{version}.0")]\n'
-            f'[assembly: AssemblyFileVersion("{version}.0")]\n',
+            f'[assembly: AssemblyVersion("{numeric}.0")]\n'
+            f'[assembly: AssemblyFileVersion("{numeric}.0")]\n'
+            f'[assembly: AssemblyInformationalVersion("{version}")]\n',
             encoding="utf-8-sig",
         )
         # Use relative compiler arguments. No workspace or build machine path in the output.
@@ -99,24 +113,43 @@ def build(root=ROOT):
             != (stage / "Payload.sha256").read_text(encoding="ascii").split()[0]
         ):
             raise RuntimeError("安装包校验失败，请重新构建。")
+        common = [
+            "/target:winexe", "/platform:x64", "/win32manifest:app.manifest",
+            "/win32icon:continuo.ico", "/resource:continuo.png,Brand.png",
+            "/resource:BrandDark.png,BrandDark.png", "/resource:Harbor.png,Harbor.png",
+            "/resource:HarborDark.png,HarborDark.png", "/resource:Shell.xaml,Shell.xaml",
+            "/resource:Checks.xaml,Checks.xaml",
+        ]
+        shared_sources = ["Theme.cs", "Deployment.cs", "Version.cs"]
         compile_cs(
-            [
-                "/target:winexe",
-                "/platform:anycpu",
-                "/win32manifest:app.manifest",
-                "/win32icon:continuo.ico",
+            common + [
                 "/resource:Payload.zip,Payload.zip",
                 "/resource:Payload.sha256,Payload.sha256",
                 "/resource:Python.zip,Python.zip",
                 "/resource:Python.sha256,Python.sha256",
                 "/resource:Setup.xaml,Setup.xaml",
-                "/resource:continuo.png,Brand.png",
-                "/out:" + name,
+                "/resource:Home.xaml,Home.xaml",
+                "/out:Continuo.exe",
+                *shared_sources,
                 "Engine.cs",
                 "CodexDesktop.cs",
                 "WorkspaceLocations.cs",
+                "Projects.cs",
+                "Home.cs",
                 "Setup.cs",
-                "Version.cs",
+            ],
+            stage,
+        )
+        client = stage / "Continuo.exe"
+        (stage / "Continuo.sha256").write_text(
+            hashlib.sha256(client.read_bytes()).hexdigest(), encoding="ascii"
+        )
+        compile_cs(
+            common + [
+                "/resource:Continuo.exe,Continuo.exe",
+                "/resource:Continuo.sha256,Continuo.sha256",
+                "/resource:Installer.xaml,Installer.xaml",
+                "/out:" + name, *shared_sources, "Installer.cs",
             ],
             stage,
         )

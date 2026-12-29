@@ -73,6 +73,20 @@ class DesktopLaunchTests(unittest.TestCase):
         )
         cls.log = cls.temp / "received.txt"
 
+    @classmethod
+    def tearDownClass(cls):
+        # Dispatch returns before the child finishes exiting. Windows may
+        # still hold this test executable open after the log is published.
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                cls.receiver.unlink(missing_ok=True)
+                return
+            except PermissionError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+
     def setUp(self):
         self.log.unlink(missing_ok=True)
         self.work = (

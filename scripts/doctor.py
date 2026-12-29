@@ -13,12 +13,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".project-assistant.json"
-GUIDED = "memory/hooks-guided"
+# The old hooks-guided file only recorded a transient card. Preserve it and
+# let eligible workspaces claim the persistent reply once across upgrades.
+GUIDED = "memory/hooks-guide-reply-v1"
 HOOK_GUIDE = (
-    "**关键对话留档 · 请在 Codex 审阅 Hooks**\n\n"
-    "打开「设置 → Hooks」（命令行输入 `/hooks`），找到本工作区的 `.codex/hooks.json`。"
-    "核对四条命令都指向本工作区的 `scripts/hooks.py`，只启用你信任的命令，"
-    "再在同一工作区新开对话。"
+    "**关键对话留档设置**\n\n"
+    "请在 Codex 的「设置 → Hooks」审阅本项目的四条命令，只启用你信任的命令，"
+    "再在同一工作区新开对话。[查看详细设置步骤](docs/hooks.md)"
 )
 HOOKS = ".codex/hooks.json"
 SKILL = ".agents/skills/project-assistant/SKILL.md"
@@ -297,8 +298,8 @@ def check(root, *, startup=False):
         report["hint"] = (
             "仅主会话准备答复用户时执行 "
             f"{launcher} -X utf8 -B scripts/doctor.py --hook-guide，"
-            "有输出时按 AGENTS.md 优先使用非阻塞提问卡片，不可用时在首次答复开头醒目提示。"
-            "只提示一次，继续处理原问题。"
+            "有输出时先正常回答用户，再将指引单独附在同一条最终回复末尾，即使用户只说了「你好」。"
+            "只提示一次，不用临时卡片，不等待确认。"
         )
     return report
 

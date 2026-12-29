@@ -38,6 +38,17 @@ import doctor
 root = Path(sys.argv[1]).resolve()
 report = doctor.check(root, startup=True)
 if report['kind'] != 'workspace': sys.exit('请选择含有有效工作区标识的 Continuo 目录。')
+if sys.argv[2:] == ['hooks']:
+    checks = report['checks']
+    part = checks['hooks']
+    problem = next((p for k, p in checks.items() if k != 'hooks' and p['severity'] in ('warn', 'error')), None)
+    if (root / '.upgrading').exists():
+        print('busy\t工作区正在升级，请稍后重新检查。')
+    elif problem:
+        print('workspace\t' + problem['text'])
+    else:
+        print(part['code'] + '\t' + part['text'])
+    sys.exit(0)
 for name, part in report['checks'].items():
     flag = {'warn': '需核对 · ', 'error': '异常 · '}.get(part['severity'], '')
     print(doctor.LABELS[name] + '　' + flag + part['text'])
@@ -212,10 +223,27 @@ for name, part in report['checks'].items():
             return "内置 Python " + version;
         }
 
-        public static string Diagnose(string workspace)
+        private static string Inspect(string workspace, bool hooks)
         {
             if (!LocalDrivePath(workspace)) throw new InvalidOperationException("请选择本机完整的工作区路径。");
-            return Invoke("-c " + Quote(CheckWorkspace) + " " + Quote(workspace), 30, false);
+            return Invoke("-c " + Quote(CheckWorkspace) + " " + Quote(workspace) + (hooks ? " hooks" : ""), 30, false);
+        }
+
+        public static string Diagnose(string workspace)
+        {
+            return Inspect(workspace, false);
+        }
+
+        internal sealed class ArchiveReport
+        {
+            internal string Code, Message;
+        }
+
+        internal static ArchiveReport CheckArchive(string workspace)
+        {
+            string[] parts = Inspect(workspace, true).Split(new[] { '\t' }, 2);
+            if (parts.Length != 2) throw new InvalidOperationException("无法读取留档状态，请检查工作区。");
+            return new ArchiveReport { Code = parts[0], Message = parts[1] };
         }
 
         public static string Run(string[] arguments)

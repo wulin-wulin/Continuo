@@ -107,6 +107,7 @@ class PackageTests(unittest.TestCase):
             "memory/desk.sqlite3",
             "memory/tutorial.sqlite3",
             "memory/hooks-guided",
+            "memory/hooks-guide-reply-v1",
             "memory/INDEX.md",
             "memory/records/NOTE1.md",
             "memory/review.json",

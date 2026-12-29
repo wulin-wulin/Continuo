@@ -2,44 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using Forms = System.Windows.Forms;
 
 namespace Continuo
 {
     public sealed class SetupWindow : Window
     {
         enum Mode { Create, Upgrade, Check }
-        static readonly string[] TabNames = { "CreateTab", "UpgradeTab", "CheckTab" };
-        static readonly string[] Titles = { "新建工作区", "升级工作区", "检查工作区" };
+        static readonly string[] Titles = { "新建项目", "升级工作区", "检查工作区" };
         static readonly string[] Intro = {
-            "在 Codex 中打开同一工作区，不同对话就能接续项目进度。",
+            "",
             "保留项目资料、任务、记忆和留档设置。请先等所有会话完成写入和问答配对。",
             "只读检查本地工作区的安装文件、记忆库和 Hooks 状态。不会显示对话正文。"
         };
         readonly Grid form;
         readonly WorkspaceLocations locations;
         readonly Func<string,string> chooseParent;
-        readonly string[] paths = new string[3];
-        Mode mode;
-        bool busy, ready, completed, autoPath = true, changing;
+        readonly Mode mode;
+        bool busy, ready, autoPath;
+        public string CompletedPath { get; private set; }
         string backupOverride;
-        readonly string version;
         readonly Action<string> openProject;
         Task<string> pendingOpen;
-
-        static Stream Resource(string name)
-        {
-            Stream source = typeof(SetupWindow).Assembly.GetManifestResourceStream(name);
-            if (source == null) throw new InvalidDataException("安装程序缺少必要文件，请重新获取安装包。");
-            return source;
-        }
 
         public SetupWindow() : this(CodexDesktop.Open) { }
 
@@ -47,53 +34,71 @@ namespace Continuo
             : this(openProject, WorkspaceLocations.SettingsDirectory(), null) { }
 
         public SetupWindow(Action<string> openProject, string settingsDirectory, Func<string,string> chooseParent)
+            : this(openProject, settingsDirectory, chooseParent, "create", null, null) { }
+
+        public SetupWindow(string action, string path, string projectsRoot)
+            : this(CodexDesktop.Open, WorkspaceLocations.SettingsDirectory(), null, action, path, projectsRoot) { }
+
+        public SetupWindow(Action<string> openProject, string settingsDirectory, Func<string,string> chooseParent,
+                           string action, string path, string projectsRoot)
         {
+            switch (action) {
+                case "create": mode = Mode.Create; break;
+                case "check": mode = Mode.Check; break;
+                case "upgrade": mode = Mode.Upgrade; break;
+                default: throw new ArgumentException("未知的工作区操作。", "action");
+            }
             if (openProject == null) throw new ArgumentNullException("openProject");
             this.openProject = openProject;
-            locations = new WorkspaceLocations(settingsDirectory);
-            this.chooseParent = chooseParent ?? (initial => ChooseFolder(initial,
+            locations = new WorkspaceLocations(settingsDirectory, projectsRoot);
+            this.chooseParent = chooseParent ?? (initial => Theme.Pick(this, initial,
                 "选择存放新工作区的父目录。每个项目会在此目录下新建自己的文件夹。", true));
-            version = typeof(SetupWindow).Assembly.GetName().Version.ToString(3);
-            Title = "Continuo   ·   工作区助手";
-            Width = Math.Min(948, SystemParameters.WorkArea.Width);
-            Height = Math.Min(688, SystemParameters.WorkArea.Height);
-            MinWidth = Math.Min(750, Width);
-            MinHeight = Math.Min(490, Height);
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            using (Stream source = Resource("Setup.xaml")) form = (Grid)XamlReader.Load(source);
+            Title = "Continuo   ·   " + Titles[(int)mode];
+            Width = Math.Min(926, SystemParameters.WorkArea.Width);
+            Height = Math.Min(633, SystemParameters.WorkArea.Height);
+            MinWidth = Math.Min(520, Width);
+            MinHeight = Math.Min(440, Height);
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            form = Theme.Read("Setup");
+            Theme.Apply(form);
+            Background = (Brush)form.Resources["Paper"];
+            Find<Image>("Brand").Source = Theme.Artwork("Brand");
             Content = form;
-            using (Stream source = Resource("Brand.png"))
-            {
-                var brand = new BitmapImage();
-                brand.BeginInit();
-                brand.CacheOption = BitmapCacheOption.OnLoad;
-                brand.StreamSource = source;
-                brand.EndInit();
-                brand.Freeze();
-                Find<Image>("Brand").Source = brand;
-            }
-            Label("VersionTag", "Continuo   v" + version);
+            Label("Heading", Titles[(int)mode]);
+            Label("Intro", Intro[(int)mode]);
+            Show("Intro", mode != Mode.Create);
+            autoPath = mode == Mode.Create;
+            Show("NewName",autoPath);
+            Show("NewOptions",autoPath);
+            Show("UpgradeOptions",mode == Mode.Upgrade);
+            Show("DefaultControls",autoPath);
+            Show("PathMode",autoPath);
             Box("ProjectName").Text = "我的项目";
-            paths[0] = DefaultPath();
-            for (int i = 0; i < 3; i++)
-            {
-                Mode choice = (Mode)i;
-                Btn(TabNames[i]).Click += (s,e) => SelectMode(choice);
-            }
+            Box("ParentFolder").Text = locations.Parent;
+            Box("Location").Text = path ?? "";
+            UpdateLocationControls();
+            UpdatePrivacy();
+            if (mode == Mode.Upgrade) UpdateBackup();
+            Actions();
+
+            Btn("Back").Click += (s,e) => Close();
+            Find<Expander>("Advanced").Expanded += (s,e) => Find<ScrollViewer>("ContentScroll").ScrollToEnd();
             Box("Location").TextChanged += (s,e) => {
-                if (changing) return;
-                if (mode == Mode.Create) autoPath = false;
-                paths[(int)mode] = Box("Location").Text;
                 if (mode == Mode.Upgrade) {
                     backupOverride = null;
                     Toggle("Backup").IsChecked=true;
                     UpdateBackup();
                 }
                 Show("Findings", false);
+                if (mode == Mode.Check) Actions();
                 if (ready) Show("ErrorBox", false);
             };
-            Box("ProjectName").TextChanged += (s,e) => {
-                if (autoPath && mode == Mode.Create) SetPath(DefaultPath());
+            Box("ProjectName").TextChanged += (s,e) => PreviewPath();
+            Box("ParentFolder").TextChanged += (s,e) => PreviewPath();
+            Btn("PathMode").Click += (s,e) => {
+                autoPath = !autoPath;
+                UpdateLocationControls();
+                Box(autoPath ? "ParentFolder" : "Location").Focus();
             };
             Btn("Browse").Click += (s,e) => Browse();
             Btn("SetDefault").Click += (s,e) => ChangeDefault(false);
@@ -116,8 +121,13 @@ namespace Continuo
             Closing += (s,e) => {
                 if (busy) { e.Cancel = true; Label("Footer","请等待操作结束后再关闭。"); }
             };
-            SelectMode(Mode.Create);
-            ContentRendered += async (s,e) => { if (!ready && !busy) await Probe(); };
+            ContentRendered += async (s,e) => {
+                if (!ready && !busy) await Probe();
+                if (ready && mode == Mode.Create) {
+                    Box("ProjectName").Focus();
+                    Box("ProjectName").SelectAll();
+                }
+            };
         }
 
         T Find<T>(string name) where T:FrameworkElement { return (T)form.FindName(name); }
@@ -136,7 +146,7 @@ namespace Continuo
         {
             busy = value;
             Find<StackPanel>("Fields").IsEnabled = !busy;
-            Find<StackPanel>("Nav").IsEnabled = !busy;
+            Btn("Back").IsEnabled = Btn("Cancel").IsEnabled = !busy;
             Btn("Primary").IsEnabled = !busy;
             if (busy) { Btn("Primary").Content = status; Show("ErrorBox",false); }
             else Actions();
@@ -144,38 +154,57 @@ namespace Continuo
         void Actions()
         {
             if (busy) return;
-            string action = mode == Mode.Create ? "创建工作区" :
-                            mode == Mode.Check ? "开始检查" :
+            bool checkedWorkspace = mode == Mode.Check && Find<Border>("Findings").Visibility == Visibility.Visible;
+            string action = mode == Mode.Create ? "创建项目" :
+                            mode == Mode.Check ? (checkedWorkspace ? "重新检查" : "开始检查") :
                             Toggle("Backup").IsChecked == true ? "备份并升级" : "升级工作区";
+            bool completed = CompletedPath != null;
+            Btn("Cancel").Content = completed || checkedWorkspace ? "完成" : "取消";
             Btn("Primary").Content = !ready ? "重新检测" : completed ? "在 Codex 中打开" : action;
-            Label("Footer", completed ? "如果项目没有出现，可复制路径，在 Codex 中手动添加。" :
-                !ready ? "运行环境随安装包提供，无需另装 Python。" :
-                mode == Mode.Check ? "检查结果仅在本窗口显示。" :
-                mode == Mode.Upgrade ? "如发现程序文件被修改，将停止升级。" :
-                "内置运行环境仅保存在工作区，不更改系统设置。");
+            Label("Footer", !completed && mode == Mode.Upgrade ? "如发现程序文件被修改，将停止升级。" : "");
         }
 
-        string DefaultPath()
+        static bool ValidFolderName(string name)
         {
-            string name = Box("ProjectName").Text.Trim();
-            if (String.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                name.EndsWith(".") || name.Length > 80) name = "我的项目";
-            return Path.Combine(locations.Parent, name);
+            return name.Length > 0 && name.Length <= 80 && !name.EndsWith(".") &&
+                name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
+
+        // The path shown beneath the parent is exactly the one passed to the engine.
+        // Explicit path mode keeps the destination independent of the project name.
+        void PreviewPath()
+        {
+            if (ready) Show("ErrorBox",false);
+            if (!autoPath) return;
+            string parent = Box("ParentFolder").Text.Trim();
+            string name = Box("ProjectName").Text.Trim();
+            string result = "";
+            if (ValidFolderName(name) && Engine.LocalDrivePath(parent)) {
+                try { result = Path.Combine(parent, name); }
+                catch (ArgumentException) { }
+            }
+            Box("Location").Text = result;
+            Label("LocationNote", result.Length != 0 ? "项目目录　" + result :
+                !ValidFolderName(name) ? "请输入可用作文件夹名的项目名称。" : "请选择本机上的存放位置。");
+        }
+
         void UpdateLocationControls()
         {
-            Show("DefaultControls", mode == Mode.Create);
+            Show("ParentFolder",autoPath);
+            Show("Location",!autoPath);
+            Show("MissingDefault",mode == Mode.Create && locations.DefaultUnavailable);
             if (mode != Mode.Create) {
+                Label("LocationLabel","已有工作区");
                 Label("LocationNote","请选择包含 PROJECT.md 和 .project-assistant.json 的工作区根目录。");
                 return;
             }
+            Label("LocationLabel", autoPath ? "存放位置" : "完整项目目录");
+            Btn("PathMode").Content = autoPath ? "指定完整路径" : "按项目名称生成";
             Show("FollowLast", locations.HasDefault);
             Btn("SetDefault").Content = locations.HasDefault ? "更改默认目录" : "设置默认目录";
             Btn("SetDefault").ToolTip = "选择存放新项目的父目录，项目名会自动追加。";
-            Label("LocationNote",locations.DefaultUnavailable ?
-                "固定的目录暂不可用，请核对当前位置或更改默认目录。" :
-                locations.HasDefault ? "默认目录已固定。本次仍可选择其他新目录或空文件夹。" :
-                "请选择新目录或空文件夹。创建成功后会记住上级目录。");
+            if (autoPath) PreviewPath();
+            else Label("LocationNote","请选择一个新目录或空文件夹。修改名称不会改变此路径。");
         }
         void ChangeDefault(bool followLast)
         {
@@ -188,51 +217,18 @@ namespace Continuo
                     locations.SetDefault(selected);
                 }
                 autoPath = true;
-                SetPath(DefaultPath());
+                Box("ParentFolder").Text=locations.Parent;
                 UpdateLocationControls();
                 if (ready) Show("ErrorBox",false);
             } catch (Exception e) { Error("未能更改默认目录。" + e.Message); }
         }
-        void SetPath(string path)
-        {
-            changing = true;
-            paths[(int)mode] = path ?? "";
-            Box("Location").Text = paths[(int)mode];
-            changing = false;
-        }
-        void SelectMode(Mode next)
-        {
-            if (busy) return;
-            mode = next;
-            completed = false;
-            pendingOpen = null;
-            for (int i=0; i<3; i++) Btn(TabNames[i]).Tag = i == (int)mode ? "active" : "";
-            Label("Heading", Titles[(int)mode]);
-            Label("Intro", Intro[(int)mode]);
-            Show("NewName",mode == Mode.Create);
-            Show("NewOptions",mode == Mode.Create);
-            Show("UpgradeOptions",mode == Mode.Upgrade);
-            Show("Result",false);
-            Show("Fields",true);
-            Show("Findings",false);
-            if (ready) Show("ErrorBox",false);
-            SetPath(paths[(int)mode]);
-            Label("LocationLabel",mode == Mode.Create ? "工作区位置" : "已有工作区");
-            UpdateLocationControls();
-            if (mode == Mode.Upgrade) {
-                backupOverride=null;
-                Toggle("Backup").IsChecked=true;
-                UpdateBackup();
-            }
-            UpdatePrivacy();
-            Actions();
-            Find<ScrollViewer>("ContentScroll").ScrollToTop();
-        }
         void UpdatePrivacy()
         {
-            Label("Privacy", Toggle("Capture").IsChecked == true ?
-                "需要你在 Codex 中审阅并确认信任。选中的对话原文以明文保存在工作区。" :
-                "默认只整理任务和记忆摘要，不自动保存对话原文。之后也可以开启留档。");
+            bool capture = Toggle("Capture").IsChecked == true;
+            Find<Expander>("Advanced").Header = capture ? "项目目标与对话留档 · 已选留档" : "项目目标与对话留档";
+            Label("Privacy", capture ?
+                "Windows 会临时保护输入，选中的问答以明文保存在工作区。请在 Codex 中审阅并启用你信任的 Hooks。" :
+                "默认只整理任务和记忆摘要。开启后，Windows 会临时保护输入，选中的问答以明文保存在工作区。");
         }
         string Target()
         {
@@ -258,33 +254,18 @@ namespace Continuo
             } catch (Exception) { Box("BackupPath").Text=""; }
             Actions();
         }
-        string ChooseFolder(string initial, string description, bool allowNew)
-        {
-            using (var dialog = new Forms.FolderBrowserDialog())
-            {
-                dialog.Description = description;
-                dialog.ShowNewFolderButton = allowNew;
-                if (Directory.Exists(initial)) dialog.SelectedPath = initial;
-                else if (Engine.LocalDrivePath(initial)) {
-                    string parent = Path.GetDirectoryName(initial);
-                    if (Directory.Exists(parent)) dialog.SelectedPath = parent;
-                }
-                return dialog.ShowDialog(new PickerParent(this)) == Forms.DialogResult.OK
-                    ? dialog.SelectedPath : null;
-            }
-        }
         void Browse()
         {
             try {
-                string selected = ChooseFolder(Box("Location").Text,
+                if (autoPath) {
+                    string folder = chooseParent(Box("ParentFolder").Text);
+                    if (!String.IsNullOrEmpty(folder)) Box("ParentFolder").Text = folder;
+                    return;
+                }
+                string selected = Theme.Pick(this, Box("Location").Text,
                     mode==Mode.Create ? "选择新工作区的空文件夹" : "选择已有的工作区根目录", mode==Mode.Create);
                 if (selected != null) Box("Location").Text = selected;
             } catch (Exception e) { Error(e.Message); }
-        }
-        sealed class PickerParent : Forms.IWin32Window
-        {
-            public IntPtr Handle {get;private set;}
-            public PickerParent(Window window) { Handle=new System.Windows.Interop.WindowInteropHelper(window).Handle; }
         }
         void ChooseBackup()
         {
@@ -311,12 +292,12 @@ namespace Continuo
                 string runtime=await Task.Run(()=>Engine.Probe());
                 UpdatePrivacy();
                 Label("Runtime",runtime);
-                Find<System.Windows.Shapes.Ellipse>("StatusDot").Fill=new SolidColorBrush(Color.FromRgb(42,150,124));
+                Show("Runtime", false);
                 ready=true;
             } catch (Exception e) {
                 ready=false;
+                Show("Runtime",true);
                 Label("Runtime","内置环境未就绪");
-                Find<System.Windows.Shapes.Ellipse>("StatusDot").Fill=Brushes.DarkOrange;
                 Error(e.Message);
             } finally { Lock(false,""); }
         }
@@ -324,7 +305,7 @@ namespace Continuo
         {
             try {
                 openProject(folder);
-                return "已请求 Codex 打开这个项目。确认目录后，就可以开始对话。";
+                return "已请求 Codex 打开项目。";
             } catch (DirectoryNotFoundException) {
                 return "未能打开工作区。请检查项目目录是否已移动，或文件是否完整。";
             } catch (FileNotFoundException) {
@@ -337,6 +318,7 @@ namespace Continuo
         async Task RequestOpen()
         {
             string path=Box("FinalPath").Text;
+            Show("Intro",true);
             Lock(true,"正在打开…");
             // A stuck desktop activation must not block the installer or send duplicate requests.
             if (pendingOpen == null || pendingOpen.IsCompleted)
@@ -350,7 +332,7 @@ namespace Continuo
         {
             if (busy) return;
             if (!ready) { await Probe(); return; }
-            if (completed) {
+            if (CompletedPath != null) {
                 try { await RequestOpen(); }
                 finally { Lock(false,""); }
                 return;
@@ -359,6 +341,10 @@ namespace Continuo
             Show("Findings",false);
             string backup=null;
             try {
+                string name = Box("ProjectName").Text.Trim();
+                if (mode == Mode.Create && name.Length == 0) throw new InvalidOperationException("请填写项目名称。");
+                if (autoPath && !ValidFolderName(name))
+                    throw new InvalidOperationException("项目名称无法作为文件夹名。请更改名称或指定完整路径。");
                 string path=Target();
                 bool launchAfterCreate=mode==Mode.Create && Toggle("AutoOpen").IsChecked==true;
                 if(mode==Mode.Check){
@@ -371,8 +357,7 @@ namespace Continuo
                 }
                 var args=new List<string>{path};
                 if(mode==Mode.Create){
-                    string name=Box("ProjectName").Text.Trim();
-                    if(name.Length==0) throw new InvalidOperationException("请填写一个项目名称。");
+                    locations.CheckTarget(path);
                     args.Add("--name="+name);
                     string goal=Box("Goal").Text.Trim();
                     if(goal.Length!=0) args.Add("--goal="+goal);
@@ -394,18 +379,13 @@ namespace Continuo
                     // A completed project's private goal and capture consent belong to that project only.
                     Toggle("Capture").IsChecked=false;
                     Box("Goal").Text="";
-                    autoPath=true;
-                    Box("ProjectName").Text="我的项目";
-                    SetPath(DefaultPath());
                     UpdatePrivacy();
                 }
-                completed=true;
+                CompletedPath=path;
                 Show("Fields",false);
                 Show("Result",true);
-                paths[1]=paths[2]=path;
                 Label("Heading",mode==Mode.Create ? "工作区已创建" : "工作区已升级");
-                Label("Intro",mode==Mode.Create ? "项目已就绪。你可以现在打开，也可以稍后在 Codex 中添加下方目录。" :
-                      "工作区校验通过。请在 Codex 中重新打开，核对配置和项目进度。");
+                Label("Intro",mode==Mode.Create ? "" : "请在 Codex 中重新打开工作区。");
                 Label("ResultTitle","工作区位置");
                 Box("FinalPath").Text=path;
                 Btn("CopyPath").Content="复制工作区路径";
@@ -423,19 +403,6 @@ namespace Continuo
                 string note=backup!=null && File.Exists(backup)?"\n指定的备份位置已有文件，请核对并保留。":"";
                 Error(e.Message+note);
             } finally { Lock(false,""); }
-        }
-    }
-    public static class Program
-    {
-        [STAThread]
-        public static int Main()
-        {
-            try {
-                return new Application().Run(new SetupWindow());
-            } catch(Exception e) {
-                MessageBox.Show(e.GetBaseException().Message,"Continuo",MessageBoxButton.OK,MessageBoxImage.Error);
-                return 1;
-            }
         }
     }
 }

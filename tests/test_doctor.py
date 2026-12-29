@@ -128,25 +128,20 @@ class DoctorTests(unittest.TestCase):
             self.assertEqual(self.state(), "configured")
             startup = self.cli("scripts/doctor.py", "--startup")
             self.assertIn("python -X utf8 -B scripts/doctor.py --hook-guide", startup)
-            self.assertIn("非阻塞提问卡片", startup)
-            self.assertIn("首次答复开头", startup)
+            self.assertIn("同一条最终回复末尾", startup)
+            self.assertIn("你好", startup)
+            self.assertNotIn("非阻塞提问", startup)
             self.assertNotIn("教程", startup)
         self.assertEqual(before, self.snapshot())
         with ThreadPoolExecutor(max_workers=3) as pool:
             results = list(pool.map(lambda _: self.claim(), range(3)))
         self.assertCountEqual(results, [doctor.HOOK_GUIDE, "", ""])
-        self.assertTrue(doctor.HOOK_GUIDE.startswith("**关键对话留档"))
-        self.assertIn("**\n\n", doctor.HOOK_GUIDE)
-        for key in (
-            "设置",
-            "Hooks",
-            ".codex/hooks.json",
-            "scripts/hooks.py",
-            "信任",
-            "/hooks",
-            "新开对话",
-        ):
+        self.assertTrue(doctor.HOOK_GUIDE.startswith("**关键对话留档设置**\n\n"))
+        for key in ("设置 → Hooks", "四条命令", "只启用你信任的命令", "新开对话", "](docs/hooks.md)"):
             self.assertIn(key, doctor.HOOK_GUIDE)
+        details = (self.root / "docs/hooks.md").read_text("utf8")
+        for key in (".codex/hooks.json", "scripts/hooks.py", "/hooks", "留档设置"):
+            self.assertIn(key, details)
         self.assertNotIn(str(self.root), doctor.HOOK_GUIDE)
         self.assertEqual((self.root / doctor.GUIDED).read_bytes(), b"")
         self.assertEqual({k: v for k, v in self.snapshot().items() if k != Path(doctor.GUIDED)}, before)
@@ -156,8 +151,22 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(self.claim(), "")
 
     @unittest.skipUnless(sys.platform == "win32", "Windows event delivery")
+    def test_legacy_card_does_not_consume_the_reply_on_upgrade(self):
+        self.install("--auto-memory")
+        old = self.root / "memory/hooks-guided"
+        old.touch()
+        self.install("--upgrade")
+        self.assertIn("--hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        self.assertEqual(self.claim(), doctor.HOOK_GUIDE)
+        self.install("--upgrade")
+        self.assertEqual(self.claim(), "")
+        self.assertEqual(old.read_bytes(), b"")
+        self.assertTrue((self.root / doctor.GUIDED).exists())
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows event delivery")
     def test_recheck_before_reply_suppresses_paused_modified_or_triggered_hooks(self):
         self.install("--auto-memory")
+        (self.root / "memory/hooks-guided").touch()
         self.assertIn("--hook-guide", self.cli("scripts/doctor.py", "--startup"))
         self.cli("scripts/auto_memory.py", "pause")
         self.assertEqual(self.claim(), "")
@@ -213,9 +222,10 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(checks["hooks"]["code"], "configured")
         self.assertIn(prefix + "doctor.py --hook-guide", self.cli("scripts/doctor.py", "--startup"))
         instructions = (self.root / "AGENTS.md").read_text(encoding="utf8")
-        for key in ("request_user_input_async", "查看审阅步骤", "先继续当前任务", "首次答复开头", "不等待用户选择"):
+        for key in ("最终回复末尾", "你好", "加粗标题", "docs/hooks.md", "绝对路径", "不等待用户确认"):
             self.assertIn(key, instructions)
-        self.assertNotIn("答复末尾", instructions)
+        for key in ("request_user_input_async", "非阻塞提问", "首次答复开头"):
+            self.assertNotIn(key, instructions)
         self.assertEqual(self.claim(), doctor.HOOK_GUIDE)
         self.assertEqual(self.claim(), "")
         start = self.hook("SessionStart", source="startup")["hookSpecificOutput"]["additionalContext"]

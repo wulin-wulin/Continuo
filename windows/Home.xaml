@@ -1,0 +1,168 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="42,22,42,20">
+  <Grid.Resources>
+    <Style x:Key="StepNumber" TargetType="Border">
+      <Setter Property="Width" Value="26"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="CornerRadius" Value="13"/>
+      <Setter Property="Margin" Value="0,0,14,0"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Background" Value="{DynamicResource Wash}"/>
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="TextElement.FontWeight" Value="DemiBold"/>
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Margin" Value="0,18,0,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <DockPanel Background="Transparent">
+              <Grid Width="16" Height="16" Margin="0,0,8,0">
+                <Ellipse Name="Outer" Stroke="{DynamicResource Muted}" Fill="{DynamicResource Paper}"/>
+                <Ellipse Name="Center" Fill="{DynamicResource Primary}" Width="8" Height="8" Visibility="Hidden"/>
+              </Grid>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </DockPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Outer" Property="Stroke" Value="{DynamicResource Primary}"/>
+                <Setter TargetName="Outer" Property="StrokeThickness" Value="2"/>
+                <Setter TargetName="Center" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Outer" Property="Stroke" Value="{DynamicResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ProjectButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Touch" CornerRadius="9" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="9,13">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Touch" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Touch" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="ProjectRow">
+      <Grid Margin="0,0,0,1">
+        <Border BorderBrush="{DynamicResource Rule}" BorderThickness="0,0,0,1"/>
+        <DockPanel Margin="-10,2,-8,3">
+          <Button DockPanel.Dock="Right" Tag="menu" Style="{DynamicResource Link}" AutomationProperties.Name="项目操作"
+                  VerticalAlignment="Center" Margin="3,0,0,0">
+            <TextBlock Text="&#xE712;" Style="{DynamicResource Icon}"/>
+          </Button>
+          <Button Tag="open" Style="{StaticResource ProjectButton}" AutomationProperties.Name="{Binding Name}">
+            <DockPanel>
+              <Border DockPanel.Dock="Left" Width="39" Height="39" VerticalAlignment="Center" CornerRadius="10"
+                      Background="{Binding Tint}" Margin="0,0,15,0">
+                <TextBlock Style="{DynamicResource Icon}" FontSize="19" HorizontalAlignment="Center"
+                           Text="{Binding Icon}" Foreground="{Binding Tone}"/>
+              </Border>
+              <TextBlock DockPanel.Dock="Right" Margin="15,0,0,0" FontSize="12" Text="{Binding Date}" Foreground="{DynamicResource Muted}"/>
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="DemiBold" FontSize="15" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding ShortPath}" ToolTip="{Binding Folder}" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"
+                           TextWrapping="NoWrap" FontSize="12" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </DockPanel>
+      </Grid>
+    </DataTemplate>
+  </Grid.Resources>
+  <StackPanel Name="Shelf">
+    <DockPanel LastChildFill="True" Margin="0,1,0,8">
+      <Button Name="NewProject" DockPanel.Dock="Right" Margin="6,0,0,0" AutomationProperties.Name="新建项目" ToolTip="Ctrl+N">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{DynamicResource Icon}" Text="&#xE710;" FontSize="15" Margin="0,0,8,0"/>
+          <TextBlock Text="新建项目"/>
+        </StackPanel>
+      </Button>
+      <Button Name="Existing" DockPanel.Dock="Right" Style="{DynamicResource Link}" AutomationProperties.Name="打开已有项目" ToolTip="Ctrl+O">
+        <StackPanel Orientation="Horizontal">
+          <Path Width="18" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1.4"
+                Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeLineJoin="Round"
+                Data="M1.5 13L1.5 4Q1.5 2.5 3 2.5H6L8 5H13Q14 5 14 6 M1.5 13L4 7.5H16L14 13Q13.7 14 12.7 14H3Q1.5 14 1.5 13Z"/>
+          <TextBlock Text="打开已有项目"/>
+        </StackPanel>
+      </Button>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+        <TextBlock Name="SectionTitle" FontWeight="DemiBold" FontSize="17"/>
+        <TextBlock Name="WelcomeHint" Style="{DynamicResource Help}" Text="直接打开原工作区，文件留在原处。" Margin="0,5,0,0"/>
+      </StackPanel>
+    </DockPanel>
+    <StackPanel Name="Rows"/>
+  </StackPanel>
+  <StackPanel Name="Archive" Visibility="Collapsed" MaxWidth="630">
+    <TextBlock FontWeight="DemiBold" FontSize="26" Text="留档设置" Margin="0,4,0,7"/>
+    <DockPanel>
+      <TextBlock Name="ArchiveName" FontWeight="DemiBold" MaxWidth="240" Margin="0,0,14,0"
+                 TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Name="ArchivePath" Style="{DynamicResource Help}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <Border Background="{DynamicResource Wash}" CornerRadius="12" Padding="19,16" Margin="0,20,0,6">
+      <DockPanel>
+        <Button Name="RecheckArchive" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="14,0,0,0" Content="重新检查"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Name="ArchiveState" FontSize="16" FontWeight="DemiBold"/>
+          <TextBlock Name="ArchiveDetail" Style="{DynamicResource Help}" Margin="0,5,0,0"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel Name="ArchiveSteps" Visibility="Collapsed">
+      <TextBlock Text="在 Codex 中审阅钩子" FontWeight="DemiBold" FontSize="17" Margin="0,17,0,17"/>
+      <DockPanel>
+        <Border Style="{StaticResource StepNumber}"><TextBlock Text="1" HorizontalAlignment="Center"/></Border>
+        <StackPanel>
+          <TextBlock Text="打开「设置 → Hooks」" FontWeight="DemiBold" LineHeight="25"/>
+          <TextBlock Text="找到来自本项目 .codex/hooks.json 的四条命令。" Style="{DynamicResource Help}" Margin="0,3,0,0"/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel Margin="0,15,0,15">
+        <Border Style="{StaticResource StepNumber}"><TextBlock Text="2" HorizontalAlignment="Center"/></Border>
+        <StackPanel>
+          <TextBlock Text="确认四条命令都指向本项目的 scripts/hooks.py" FontWeight="DemiBold" LineHeight="25"/>
+          <TextBlock Text="SessionStart   ·   UserPromptSubmit   ·   Stop   ·   Interrupt" Style="{DynamicResource Help}" Margin="0,3,0,0"/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel>
+        <Border Style="{StaticResource StepNumber}"><TextBlock Text="3" HorizontalAlignment="Center"/></Border>
+        <TextBlock Text="只启用你信任的命令，再在同一工作区新开对话。" FontWeight="DemiBold" LineHeight="25"/>
+      </DockPanel>
+    </StackPanel>
+  </StackPanel>
+  <StackPanel Name="Preferences" Visibility="Collapsed" MaxWidth="630">
+    <TextBlock FontWeight="DemiBold" FontSize="26" Text="项目存放位置" Margin="0,4,0,6"/>
+    <TextBlock Style="{DynamicResource Help}" Text="仅用于新建项目。"/>
+    <RadioButton Name="Default" GroupName="Root" Content=" 使用安装目录下的 Projects"/>
+    <TextBlock Name="DefaultPath" Style="{DynamicResource Help}" Margin="22,5,0,0"/>
+    <RadioButton Name="Last" GroupName="Root" Content=" 跟随上次成功创建的位置"/>
+    <RadioButton Name="Fixed" GroupName="Root" Content=" 固定到其他目录"/>
+    <DockPanel Margin="22,10,0,0" Name="PinOptions">
+      <Button Name="PickFixed" Content="更改" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+      <TextBox Name="FixedPath" AutomationProperties.Name="固定项目父目录"/>
+    </DockPanel>
+    <Border BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Rule}" Padding="0,18" Margin="0,24,0,18">
+      <CheckBox Name="ShowStep" Foreground="{DynamicResource Ink}" Content=" 在主页显示上次项目的下一步" VerticalContentAlignment="Center"/>
+    </Border>
+    <DockPanel>
+      <Button Name="Save" Style="{DynamicResource CTA}" Content="保存设置" DockPanel.Dock="Right"/>
+      <TextBlock Name="Version" Style="{DynamicResource Help}"/>
+    </DockPanel>
+  </StackPanel>
+</Grid>

@@ -20,11 +20,30 @@ finally:
 
 
 def exercise(folder, exe):
-    app = Path(folder) / exe.name
-    shutil.copyfile(exe, app)
+    folder = Path(folder)
+    app = folder / "Continuo.exe"
+    build.compile_cs(
+        ["/target:exe", "/platform:x64", "/out:shell.exe", str(ROOT / "tests/WindowsShell.cs")],
+        folder,
+    )
+    subprocess.run([str(folder / "shell.exe"), str(exe)], cwd=folder, check=True, timeout=60)
+    (folder / "Continuo.sha256").write_text(hashlib.sha256(app.read_bytes()).hexdigest(), encoding="ascii")
+    build.compile_cs(
+        ["/target:exe", "/out:deployment-test.exe", "/resource:Continuo.exe,Continuo.exe",
+         "/resource:Continuo.sha256,Continuo.sha256", str(ROOT / "windows/Deployment.cs"),
+         str(ROOT / "tests/DeploymentTest.cs")],
+        folder,
+    )
+    subprocess.run([str(folder / "deployment-test.exe")], cwd=folder, check=True, timeout=60)
+    build.compile_cs(
+        ["/target:exe", "/out:projects-test.exe", str(ROOT / "tests/ProjectsTest.cs"),
+         *(str(ROOT / "windows" / name) for name in ("Projects.cs", "WorkspaceLocations.cs", "Engine.cs"))],
+        folder,
+    )
+    subprocess.run([str(folder / "projects-test.exe")], cwd=folder, check=True, timeout=30)
     harness = Path(folder) / "screen.exe"
     build.compile_cs(
-        ["/target:exe", f"/reference:{app.name}", "/out:screen.exe", str(ROOT / "tests/WindowsUI.cs")],
+        ["/target:exe", "/platform:x64", f"/reference:{app.name}", "/out:screen.exe", str(ROOT / "tests/WindowsUI.cs")],
         folder,
     )
     workspace = Path(folder) / "工作区 & 笔记"
@@ -68,7 +87,9 @@ class GuiTest(unittest.TestCase):
                 self.assertEqual((target / ".codex/hooks.json").is_file(), suffix == "-hooks")
                 for old in ("scripts/tutorial.py", "docs/tutorial.md", "memory/tutorial.sqlite3"):
                     self.assertFalse((target / old).exists(), old)
-            for frame in ("create", "pinned", "finish", "upgrade", "check", "hooks", "unavailable"):
+            for frame in ("install", "ready", "welcome", "library", "settings", "narrow", "archive",
+                          "archive-narrow", "summary",
+                          "create", "pinned", "finish", "upgrade", "check", "hooks", "unavailable"):
                 self.assertGreater((work.parent / (frame + ".png")).stat().st_size, 10000)
 
 
