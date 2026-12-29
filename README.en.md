@@ -1,31 +1,27 @@
 <p align="center">
-  <img src="assets/continuo-banner.svg" alt="Continuo" width="500">
+  <img src="assets/continuo-banner.svg" alt="Continuo" width="440">
 </p>
 
-<p align="center"><strong>Start a new Codex chat and pick up where you left off.</strong></p>
+<h2 align="center">Long-term project memory &amp; cross-chat collaboration</h2>
 
 <p align="center">
-  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">简体中文</a> · <a href="docs/guide.md">User guide (Chinese)</a>
+  Codex can look up why you made a decision months ago.<br>
+  Let one chat implement a change and another review it.
 </p>
 
-**Continuo is a local project assistant for Codex.** Each project gets a separate workspace where chats share notes and a task list.
+<p align="center">
+  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">中文</a> · <a href="docs/guide.md">Guide (中文)</a>
+</p>
 
-Come back after two weeks and ask, “Where did we leave off?” Or open a fresh chat to review a change without first digging through old conversations for the reasoning, test results and open questions.
+**Continuo is a local project assistant for Codex.** Each project has its own workspace. Chats in the same workspace share notes and a task list, so you can switch conversations without writing a recap.
 
-**Fictional examples** · [Why cap registration at 100?](#event-planning) · [The retry test passed. Is the fix ready to merge?](#software-maintenance)
+[Trace a decision](#long-term-project-memory) · [Hand off a code review](#cross-chat-collaboration)
 
-## Features
+## Long-term project memory
 
-| Feature | When to use it |
-| --- | --- |
-| [Project brief](docs/guide.md) | Resume work with the goals, open tasks and decisions relevant to the new chat. |
-| [Decision history](docs/memory.md) | Look up earlier decisions by topic, see what changed and check the original reasoning. |
-| [Task handoffs](docs/tasks.md) | Have one chat implement a change and another review it. Both can look up the files, test results and outstanding checks. |
-| [Memory controls](docs/memory.md) | Keep standing requirements in the brief and older notes in a searchable archive. Preview and confirm deletions. |
+Each new chat starts with a [project brief](docs/guide.md) covering goals, working preferences and open tasks. Even after several revisions, you can [search the records by topic](docs/memory.md) to see which options you considered and why the plan changed.
 
-## Event planning
-
-Registration for a **weekend screening** is about to open. The venue seats 120, but the form allows only 100 signups. Should you change the limit?
+<a name="event-planning"></a>**Fictional example · Weekend screening**　The theater seats 120, but the registration form you set up weeks ago caps signups at 100. Should you raise the limit?
 
 ![Fictional example. A venue seats 120, with 12 seats for guests and 8 for staff. A new chat confirms the 100 public seats and flags the waitlist test for the 101st signup.](assets/handoff.en.svg)
 
@@ -38,9 +34,11 @@ The example uses the default summary mode. The workspace holds one decision abou
 
 </details>
 
-## Software maintenance
+## Cross-chat collaboration
 
-An **order service** sometimes creates duplicate orders when clients retry after a timeout. The fix is in place and the retry test passes. You open another chat to review the change before merging.
+Open separate Codex chats to write code, update the docs and run tests in parallel. The [shared task list](docs/tasks.md) tracks who owns each task, the next step and the evidence for review. A chat taking over can go straight to the relevant files and check what’s done and what still needs testing.
+
+<a name="software-maintenance"></a>**Fictional example · Order service**　A retry after a timeout can create a duplicate order. The developer has a fix and a passing test. What does a fresh review uncover?
 
 ![A fictional order service adds a unique constraint in orders.py. The reviewing chat confirms the sequential retry test passed and identifies concurrent requests as a remaining test case.](assets/review.en.svg)
 
@@ -61,11 +59,11 @@ You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer in
 
 1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.2.exe`. Choose **新建工作区** (new workspace).
 2. Pick a new or empty local folder. Your project files can stay where they are. By default, the installer asks Codex to open the new folder after setup.
-3. Tell Codex what you're working on and where the files are. Once you've settled on a plan, ask it to record the decision, why you made it and what still needs testing.
+3. Tell Codex what you're working on and where the files are. Once you've settled on a plan, ask it to record the decision and its rationale, then create a task for anything that still needs checking.
 
 Open a new chat in the same workspace and try this without pasting the earlier conversation.
 
-> Why did we choose that approach? What still needs checking? Show me the records you're relying on.
+> Why did we choose that approach? Take over the outstanding check. Start by listing the files to inspect and what counts as a pass.
 
 If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
 
