@@ -19,7 +19,7 @@ namespace Continuo
         static readonly string[] TabNames = { "CreateTab", "UpgradeTab", "CheckTab" };
         static readonly string[] Titles = { "新建工作区", "升级工作区", "检查工作区" };
         static readonly string[] Intro = {
-            "为一个长期项目创建独立目录。首次在 Codex 中打开时，可以选择新手教程。",
+            "在 Codex 中打开同一工作区，不同对话就能接续项目进度。",
             "保留项目资料、任务、记忆和留档设置。请先等所有会话完成写入和问答配对。",
             "只读检查本地工作区的安装文件、记忆库和 Hooks 状态。不会显示对话正文。"
         };
@@ -182,7 +182,7 @@ namespace Continuo
         void UpdatePrivacy()
         {
             Label("Privacy", Toggle("Capture").IsChecked == true ?
-                "生成本目录的 Hooks，需在 Codex 审阅启用。选中的对话原文以明文保存在工作区。" :
+                "需要你在 Codex 中审阅并确认信任。选中的对话原文以明文保存在工作区。" :
                 "默认只整理任务和记忆摘要，不自动保存对话原文。之后也可以开启留档。");
         }
         string Target()
@@ -200,7 +200,7 @@ namespace Continuo
             bool requested=Toggle("Backup").IsChecked == true;
             Show("BackupChooser",requested);
             Label("BackupNote",requested ?
-                "备份是明文 ZIP，含项目资料、任务、记忆、教程和受管文件。请保存在私有位置。其他项目文件需另行备份。" :
+                "明文 ZIP 备份包含项目资料、任务、记忆和受管文件，请妥善保管。其他项目文件需另行备份。" :
                 "本次不生成备份。请确认已有可用的私有备份，并保留项目原文件。");
             try {
                 string home=Target();
@@ -325,10 +325,11 @@ namespace Continuo
                 Btn("CopyPath").Content="复制工作区路径";
                 Label("ResultNote",backup==null ? "" : "已保存本地备份  "+backup);
                 Show("ResultNote",backup!=null);
-                bool hooks=result.Contains("已生成项目 Hooks");
-                Label("Report",hooks ? "已保留或生成本目录的 Hooks。请在 Codex 中审阅并启用，再用不含隐私的短消息核实。选中的原话会以明文留在工作区。" :
-                    (mode==Mode.Create ? "当前使用摘要模式。可以试着说“请记录我的项目目标，帮我安排第一步。”" :
-                    "已保留摘要模式。可在新对话中询问“上次到哪里了？请核对进度和下一步。”"));
+                bool hooks=mode==Mode.Create ? args.Contains("--auto-memory") :
+                    result.IndexOf("\n已生成项目 Hooks。", StringComparison.Ordinal)>=0;
+                Label("Report",hooks ?
+                    "项目 Hooks 已配置。如需审阅，首次提问后会提示如何在 Codex 中确认信任。" :
+                    "当前使用摘要模式，不自动保存对话原文。");
                 Show("Findings",true);
                 Find<ScrollViewer>("ContentScroll").ScrollToTop();
             } catch(Exception e) {

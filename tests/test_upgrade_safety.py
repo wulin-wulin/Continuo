@@ -1,5 +1,6 @@
 """Offline recovery and negative paths against synthetic, isolated projects."""
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -45,18 +46,19 @@ class UpgradeSafetyTests(unittest.TestCase):
     def snapshot(self):
         return {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
-    def test_recover_to_new_workspace_with_task_history_tutorial_and_live_memory(self):
+    def test_recover_to_new_workspace_with_task_history_and_legacy_state(self):
         self.command(
             INSTALL,
             self.root,
-            "--tutorial",
-            "quick",
             "--name",
             "测试项目",
             *(["--auto-memory"] if sys.platform == "win32" else []),
         )
-        self.run_tool("tutorial", "next")
-        self.run_tool("tutorial", "pause")
+        legacy = "memory/tutorial.sqlite3"
+        with closing(sqlite3.connect(self.root / legacy)) as db, db:
+            db.execute("CREATE TABLE progress (step TEXT)")
+            db.execute("INSERT INTO progress VALUES ('paused')")
+        original = (self.root / legacy).read_bytes()
         self.run_tool(
             "desk",
             "task",
@@ -100,13 +102,21 @@ class UpgradeSafetyTests(unittest.TestCase):
             p = self.root / rel
             p.parent.mkdir(exist_ok=True, parents=True)
             p.write_text("unrelated-unique-data", encoding="utf8")
-        # Downgrade only the marker to verify the backup captured the prior release.
+        # Simulate the previous managed file set, including untrusted old program code.
         marker = self.root / ".project-assistant.json"
         meta = json.loads(marker.read_bytes())
-        meta.update(version="0.3.0")
+        meta.update(version="0.5.0")
+        (self.root / "docs/hooks.md").unlink()
+        del meta["managed"]["docs/hooks.md"]
+        retired = ("scripts/tutorial.py", "docs/tutorial.md")
+        old = b"raise RuntimeError('do not run retired code')"
+        for name in retired:
+            (self.root / name).write_bytes(old)
+            meta["managed"][name] = hashlib.sha256(old).hexdigest()
         marker.write_text(json.dumps(meta), encoding="utf8")
         self.assertIn("明文备份", self.upgrade())
         self.assertEqual(1, self.reviews())
+        self.assertEqual(original, (self.root / legacy).read_bytes())
         restored = self.base / "恢复 工作台"
         with zipfile.ZipFile(self.zip) as z:
             self.assertIsNone(z.testzip())
@@ -114,6 +124,9 @@ class UpgradeSafetyTests(unittest.TestCase):
             self.assertEqual(
                 z.read("memory/records/D1.md"), (self.root / "memory/records/D1.md").read_bytes()
             )
+            for name in retired:
+                self.assertFalse((self.root / name).exists())
+                self.assertEqual(z.read(name), old)
             self.assertNotIn(".upgrading", z.namelist())
             for name in z.namelist():
                 self.assertNotIn("pending/", name)
@@ -127,7 +140,11 @@ class UpgradeSafetyTests(unittest.TestCase):
         self.assertIn("先给结论", self.run_tool("desk", "brief"))
         self.assertIn("设计师", self.run_tool("desk", "timeline", "T1"))
         self.assertIn("宽度两米", self.run_tool("desk", "show", "D1"))
-        self.assertIn("已暂停", self.run_tool("tutorial", "status"))
+        self.assertTrue((restored / legacy).is_file())
+        with closing(sqlite3.connect(restored / legacy)) as db:
+            self.assertEqual(db.execute("SELECT step FROM progress").fetchone(), ("paused",))
+        for name in retired:
+            self.assertFalse((restored / name).exists())
         self.run_tool("desk", "verify")
         if sys.platform == "win32":
             self.assertIn(restored.as_posix(), (restored / ".codex/hooks.json").read_text("utf8"))

@@ -193,7 +193,7 @@ class WindowsEngineTests(unittest.TestCase):
     def test_unicode_quotes_backslashes_and_upgrade(self):
         title = '手册 & 案例 "第二版"'
         goal = '--draft "第一版" %PATH% ' + "\\" * 3
-        result = self.execute(self.target, "--name", title, f"--goal={goal}", "--tutorial", "quick")
+        result = self.execute(self.target, "--name", title, f"--goal={goal}")
         self.assertIn(str(self.target), result)
         project = (self.target / "PROJECT.md").read_text(encoding="utf8")
         self.assertIn(title, project)
@@ -204,7 +204,9 @@ class WindowsEngineTests(unittest.TestCase):
         self.execute(str(self.target) + "\\", "--upgrade")
         self.assertEqual(db.read_bytes(), before)
         self.assertEqual((self.target / "PROJECT.md").read_text(encoding="utf8"), project)
-        self.assertIn("快速配置", self.execute("diagnose", self.target))
+        report = self.execute("diagnose", self.target)
+        self.assertIn("摘要模式", report)
+        self.assertNotIn("教程", report)
 
     def test_upgrade_with_requested_backup(self):
         self.execute(self.target)
@@ -221,7 +223,7 @@ class WindowsEngineTests(unittest.TestCase):
 
     def test_diagnosis_is_read_only_and_never_runs_target_scripts(self):
         self.execute(self.target, "--goal", "工作区正文不显示", "--auto-memory")
-        for name in ["doctor.py", "tutorial.py", "configure.py"]:
+        for name in ["doctor.py", "configure.py"]:
             (self.target / "scripts" / name).write_text(
                 "raise RuntimeError('unexpected')", encoding="utf8"
             )
@@ -233,7 +235,7 @@ class WindowsEngineTests(unittest.TestCase):
         result = self.execute("diagnose", self.target)
         self.assertEqual(contents(), before)
         self.assertIn("需核对", result)
-        self.assertIn("首次使用", result)
+        self.assertNotIn("教程", result)
         self.assertIn("已配置", result)
         self.assertNotIn("工作区正文不显示", result)
         self.assertNotIn("unexpected", result)

@@ -13,7 +13,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".project-assistant.json"
-INVITED = ".setup-invited"
+GUIDED = "memory/hooks-guided"
+HOOK_GUIDE = (
+    "你已选择关键对话留档。请在 Codex 的「设置 → Hooks」里找到本工作区的 "
+    ".codex/hooks.json（命令行输入 /hooks），逐项核对四条命令都指向这里的 "
+    "scripts/hooks.py。确认可信后逐项信任并启用，再在同一工作区新开对话。"
+)
 HOOKS = ".codex/hooks.json"
 SKILL = ".agents/skills/project-assistant/SKILL.md"
 DAY = 86400
@@ -27,17 +32,6 @@ LABELS = {
     "hooks": "自动记忆",
     "project": "项目背景",
     "profile": "协作偏好",
-    "tutorial": "新手教程",
-}
-STAGES = {
-    "new": "首次使用",
-    "offered": "已邀请",
-    "full": "完整教程",
-    "quick": "快速配置",
-    "paused": "已暂停",
-    "learn": "边用边学",
-    "done": "已结束",
-    "dismiss": "已跳过",
 }
 TROUBLE = (
     OSError,
@@ -230,7 +224,6 @@ def check(root, *, startup=False):
                 checks["workspace"] = item(
                     "installer", "当前是发行包目录。创建独立工作区后再配置项目技能和 Hooks。", "info"
                 )
-                report["invited"] = (root / INVITED).exists()
                 return report
             raise ValueError
         meta = json.loads(marker.read_bytes())
@@ -262,10 +255,9 @@ def check(root, *, startup=False):
         "AGENTS.md",
         "scripts/desk.py",
         "scripts/taskboard.py",
-        "scripts/tutorial.py",
         "scripts/configure.py",
         "scripts/doctor.py",
-        "docs/tutorial.md",
+        "docs/hooks.md",
         "docs/memory.md",
         "scripts/lifecycle.py",
         "scripts/review.py",
@@ -288,7 +280,7 @@ def check(root, *, startup=False):
     checks["program"] = (
         item("modified", "请核对受管文件 " + "、".join(damaged) + "。", "warn")
         if damaged
-        else item("ok", "启动与引导文件齐全。")
+        else item("ok", "工作区程序文件齐全。")
     )
     checks["skill"] = (
         item("installed", "技能文件与安装记录一致，加载状态需在客户端核实。")
@@ -299,18 +291,40 @@ def check(root, *, startup=False):
     checks["hooks"] = hooks(root, meta, report)
     checks["project"] = details(root, "PROJECT.md")
     checks["profile"] = details(root, "PROFILE.md")
-    try:
-        import tutorial
-
-        state = tutorial.mode(root)
-        checks["tutorial"] = item(state, STAGES[state], "info")
-        if startup and checks["python"]["severity"] != "error":
-            report["hint"] = tutorial.hint(root)
-    except TROUBLE:
-        checks["tutorial"] = item(
-            "invalid", "教程状态不可读。请检查工作区和教程备份，不自动重置。", "warn"
+    if startup and guide_available(root, report):
+        launcher = r".\.continuo\python\python.exe" if meta.get("runtime") else "python"
+        report["hint"] = (
+            "仅主会话准备答复用户时执行 "
+            f"{launcher} -X utf8 -B scripts/doctor.py --hook-guide，"
+            "若有输出，附在本次答复末尾。"
         )
     return report
+
+
+def guide_available(root, report):
+    """Use current managed configuration and event evidence, never infer client trust."""
+    checks = report["checks"]
+    if report["kind"] != "workspace" or checks["hooks"]["code"] != "configured":
+        return False
+    if any(checks[key]["severity"] in {"error", "warn"} for key in checks):
+        return False
+    try:
+        return not local(root, GUIDED).exists() and not local(root, ".upgrading").exists()
+    except TROUBLE:
+        return False
+
+
+def claim_guide(root, report):
+    """Only a real reply claims the hint. Concurrent sessions can claim it at most once."""
+    if not guide_available(root, report):
+        return
+    try:
+        local(root, GUIDED).touch(exist_ok=False)
+    except FileExistsError:
+        return
+    except (ValueError, OSError) as exc:
+        raise SystemExit("未能记录提示状态，请检查工作区写入权限。") from exc
+    print(HOOK_GUIDE)
 
 
 def display(report, *, startup=False):
@@ -322,15 +336,9 @@ def display(report, *, startup=False):
             seen = [k for k in ("start", "submit", "stop") if report["events"][k]]
             if seen:
                 print("本配置曾收到　" + " / ".join(seen))
-        if report["kind"] == "installer" and startup and not report["invited"]:
-            print(
-                "首次提问。先处理任务。主会话准备发出邀请前执行 python -X utf8 -B scripts/doctor.py --offer。"
-            )
         return
     for key, part in checks.items():
-        if part["severity"] in ("error", "warn") or (
-            key == "hooks" and checks["tutorial"]["code"] in ("new", "quick", "full")
-        ):
+        if part["severity"] in ("error", "warn"):
             print(f"{LABELS[key]}　{part['text']}")
     if report.get("hint"):
         print(report["hint"])
@@ -350,22 +358,13 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--startup", action="store_true", help="轻量检查与简报")
     group.add_argument("--json", action="store_true", help="只输出诊断状态，不包含项目正文")
-    group.add_argument("--offer", action="store_true", help="仅发行包，在主会话准备邀请时标记一次")
+    group.add_argument(
+        "--hook-guide", action="store_true", help="仅首次答复时领取本工作区的 Hooks 审阅说明"
+    )
     args = parser.parse_args()
-    report = check(ROOT, startup=args.startup)
-    if args.offer:
-        if report["kind"] != "installer":
-            parser.error("已安装工作区请按启动自检的提示邀请用户。")
-        try:
-            with (ROOT / INVITED).open("x", encoding="ascii") as flag:
-                flag.write("offered\n")
-        except FileExistsError:
-            return
-        except OSError:
-            parser.exit(1, "无法记录邀请，请将安装包解压到可写目录。\n")
-        print(
-            "要不要体验项目助理？可选 A 完整教程、B 快速配置、C 直接工作边用边学，或 D 跳过教程。配置自动留档另行选择。"
-        )
+    report = check(ROOT, startup=args.startup or args.hook_guide)
+    if args.hook_guide:
+        claim_guide(ROOT, report)
         return
     if args.json:
         print(json.dumps(report, ensure_ascii=False))

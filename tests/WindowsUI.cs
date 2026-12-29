@@ -47,6 +47,7 @@ public static class WindowsUI
         Input("Location").Text=@"D:\Continuo\社区步行手册";
         Check(Node<TextBlock>("Privacy").Text.Contains("默认只整理"),"Missing default privacy notice");
         Check(Node<CheckBox>("Capture").IsEnabled,"Hooks disabled without Python on PATH");
+        Check(!Node<TextBlock>("Intro").Text.Contains("教程"),"Unexpected onboarding");
         Frame("create");
         Input("Location").Text=path;
         await window.Submit();
@@ -55,6 +56,8 @@ public static class WindowsUI
         Check(File.Exists(Path.Combine(path,"memory","desk.sqlite3")),"Missing desk");
         Check(File.Exists(Path.Combine(path,".continuo","python","python.exe")),"Missing local runtime");
         Check(!File.Exists(Path.Combine(path,".codex","hooks.json")),"Unexpected Hooks");
+        string summary=Node<TextBlock>("Report").Text;
+        Check(summary.Contains("摘要模式") && !summary.Contains("审阅") && !summary.Contains("教程"),"Summary notice");
         Click("CreateTab");
         Check(Input("Goal").Text.Length==0 && Input("Location").Text!=path,"Old project setup persisted");
         Input("Location").Text=path;
@@ -70,6 +73,7 @@ public static class WindowsUI
         Input("Location").Text=path+"-other";
         Check(backup.IsChecked==true,"Backup choice leaked to a different workspace");
         Input("Location").Text=path;
+        Check(!Node<TextBlock>("BackupNote").Text.Contains("教程"),"Retired feature in backup notice");
         Frame("upgrade");
         string archive=Input("BackupPath").Text;
         await window.Submit();
@@ -83,7 +87,10 @@ public static class WindowsUI
         Check(Node<TextBlock>("Privacy").Text.Contains("明文"),"Missing privacy notice");
         await window.Submit();
         Check(File.Exists(Path.Combine(path+"-hooks",".codex","hooks.json")),"Hooks not configured");
-        Check(Node<TextBlock>("Report").Text.Contains("审阅"),"Missing review notice");
+        string notice=Node<TextBlock>("Report").Text;
+        Check(notice.Contains("审阅") && notice.Contains("首次提问") && notice.Contains("信任"),"Missing review notice");
+        Check(!notice.Contains("教程"),"Unexpected onboarding in Hooks notice");
+        Frame("hooks");
         Click("CreateTab");
         Check(hooks.IsChecked==false,"Capture consent carried into a second workspace");
         Check(Input("Location").Text!=path+"-hooks","Previous project location was reused");

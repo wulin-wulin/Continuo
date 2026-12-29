@@ -43,7 +43,6 @@ DEV = (
     "tests/test_source_release.py",
     "tests/test_stage_seal.py",
     "tests/test_taskboard.py",
-    "tests/test_tutorial.py",
     "tests/test_upgrade_safety.py",
     "tests/test_windows_engine.py",
     "tests/test_windows_ui.py",

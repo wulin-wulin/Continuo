@@ -43,9 +43,8 @@ class PackageTests(unittest.TestCase):
         installed = dest / "小册子"
         for cwd, args in [
             (root, ["scripts/doctor.py", "--startup"]),
-            (root, ["install.py", str(installed), "--name", "展览手册", "--tutorial", "quick"]),
+            (root, ["install.py", str(installed), "--name", "展览手册"]),
             (installed, ["scripts/doctor.py", "--startup"]),
-            (installed, ["scripts/tutorial.py", "status"]),
             (installed, ["scripts/desk.py", "verify"]),
             (installed, ["scripts/desk.py", "brief"]),
         ]:
@@ -61,6 +60,7 @@ class PackageTests(unittest.TestCase):
         self.assertIn("未完成 0 项", out.stdout)
         self.assertFalse((installed / ".codex/hooks.json").exists())
         for name in (
+            "docs/hooks.md",
             "docs/memory.md",
             "scripts/lifecycle.py",
             "scripts/selection.py",
@@ -74,6 +74,7 @@ class PackageTests(unittest.TestCase):
             ".env",
             "memory/desk.sqlite3",
             "memory/tutorial.sqlite3",
+            "memory/hooks-guided",
             "memory/INDEX.md",
             "memory/records/NOTE1.md",
             "memory/review.json",
@@ -100,7 +101,7 @@ class PackageTests(unittest.TestCase):
         )
         with zipfile.ZipFile(archive) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.infolist()), 28)
+            self.assertEqual(len(z.infolist()), 27)
             for name in release.FILES:
                 content = z.read(f"Project-Assistant/{name}")
                 self.assertEqual(content, (self.root / name).read_bytes())

@@ -140,7 +140,7 @@ class EmbeddedTests(unittest.TestCase):
             self.assertIn(embedded.COMMAND, text, name)
 
     def test_four_generated_hooks_pair_and_restore_without_host_python(self):
-        self.install("--auto-memory", "--tutorial", "quick")
+        self.install("--auto-memory")
         self.assert_runtime()
         self.assertIn(
             embedded.COMMAND,
@@ -162,16 +162,16 @@ class EmbeddedTests(unittest.TestCase):
         key = token.split(".")[0]
         self.assertIn(key, self.script("desk", "find", "排版方案"))
         self.assertIn(question, self.script("desk", "show", key))
-        progress = self.script("tutorial", "status")
         backup = self.temp / "私有备份.zip"
         self.install("--upgrade", "--backup-to", backup)
         with zipfile.ZipFile(backup) as z:
             self.assertFalse(any(n.startswith(".continuo/") for n in z.namelist()))
+            self.assertFalse(any("tutorial" in n for n in z.namelist()))
             self.root = self.temp / "从备份恢复 到新目录"
             z.extractall(self.root)
         self.install("--upgrade")
         self.assert_runtime()
-        self.assertEqual(progress, self.script("tutorial", "status"))
+        self.assertTrue((self.root / "docs/hooks.md").is_file())
         self.assertIn("排版已确认", self.script("desk", "show", key))
         self.emit("SessionStart", source="startup")
         self.script("configure", "disable")
@@ -181,20 +181,36 @@ class EmbeddedTests(unittest.TestCase):
         self.assert_runtime()
         self.script("desk", "verify")
 
-    def test_legacy_hook_migration_repair_and_no_downgrade(self):
+    def test_portable_hook_upgrade_uses_embedded_python(self):
         self.install("--auto-memory", portable=True)
+        original = (self.root / HOOKS).read_bytes()
+        self.install("--upgrade")
+        self.assert_runtime()
+        self.assertNotEqual(original, (self.root / HOOKS).read_bytes())
+        self.emit("SessionStart", source="startup")
+
+    def test_embedded_hook_upgrade_repair_and_no_downgrade(self):
+        self.install("--auto-memory")
+        hooks = (self.root / HOOKS).stat()
         marker = self.root / MARKER
         old = json.loads(marker.read_bytes())
-        old["version"] = "0.4.0"
-        for key in ("scripts/embedded.py", "docs/runtime.md"):
-            del old["managed"][key]
-            (self.root / key).unlink()
+        old["version"] = "0.5.0"
+        (self.root / "docs/hooks.md").unlink()
+        del old["managed"]["docs/hooks.md"]
+        retired = ("scripts/tutorial.py", "docs/tutorial.md")
+        for key in retired:
+            (self.root / key).write_bytes(b"retired")
+            old["managed"][key] = hashlib.sha256(b"retired").hexdigest()
         marker.write_text(json.dumps(old), encoding="utf8")
         files = ("PROJECT.md", "PROFILE.md", "NOW.md", "memory/INDEX.md", "memory/desk.sqlite3")
         data = {k: (self.root / k).read_bytes() for k in files}
         self.install("--upgrade")
         self.assert_runtime()
         self.assertEqual(data, {k: (self.root / k).read_bytes() for k in files})
+        updated = (self.root / HOOKS).stat()
+        self.assertEqual((updated.st_ino, updated.st_mtime_ns), (hooks.st_ino, hooks.st_mtime_ns))
+        for name in retired:
+            self.assertFalse((self.root / name).exists())
         self.emit("SessionStart", source="startup")
         self.assertIn("EXE", self.install("--upgrade", portable=True, reject=True))
         (self.root / embedded.EXE).unlink()

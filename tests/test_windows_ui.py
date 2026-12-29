@@ -62,7 +62,10 @@ class GuiTest(unittest.TestCase):
             with zipfile.ZipFile(backup) as z:
                 self.assertIsNone(z.testzip())
                 self.assertEqual(z.read("PROJECT.md"), (work / "PROJECT.md").read_bytes())
-            for frame in ("create", "finish", "upgrade", "check"):
+            for target in (work, work.with_name(work.name + "-hooks")):
+                for old in ("scripts/tutorial.py", "docs/tutorial.md", "memory/tutorial.sqlite3"):
+                    self.assertFalse((target / old).exists(), old)
+            for frame in ("create", "finish", "upgrade", "check", "hooks"):
                 self.assertGreater((work.parent / (frame + ".png")).stat().st_size, 10000)
 
 

@@ -249,7 +249,7 @@ def inspect_items(items, states, *, dependencies=None, now=None):
         ):
             add(key, "promote", "已多次实际复用，确认长期适用时可提升为核心。")
         elif chosen["kind"] in _TEMPORARY and _TEST.search(chosen["title"] + " " + chosen["summary"]):
-            add(key, "test", "可能与教程或记忆验证有关，请核对是否包含真实项目内容。")
+            add(key, "test", "可能是演示或记忆验证记录，请核对是否包含真实项目内容。")
         elif chosen["kind"] in _TEMPORARY and age >= IDLE_DAYS and key.casefold() not in linked:
             add(key, "idle", "至少 180 天未记录复用，先复核时效和背景。")
         else:

@@ -190,7 +190,7 @@
             <TextBox Name="Goal" MaxLength="240" AutomationProperties.Name="项目目标"/>
             <Border CornerRadius="10" Background="#F6F5FC" Margin="0,22,0,0" Padding="17,15,17,15">
               <StackPanel>
-                <CheckBox Name="Capture" Content="启用关键对话留档  ·  Windows Hooks"/>
+                <CheckBox Name="Capture" Content="配置关键对话留档  ·  Windows Hooks"/>
                 <TextBlock Name="Privacy" Style="{StaticResource Hint}" Margin="28,7,2,0"/>
               </StackPanel>
             </Border>

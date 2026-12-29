@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,58 +70,104 @@ class DoctorTests(unittest.TestCase):
     def snapshot(self):
         return {f.relative_to(self.root): f.read_bytes() for f in self.root.rglob("*") if f.is_file()}
 
-    def test_launcher_once_and_no_private_data_in_distribution(self):
+    def test_unpacked_distribution_has_no_invitation(self):
         for name in ("install.py", "templates/AGENTS.md", "scripts/doctor.py"):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, self.root / name)
         before = self.snapshot()
-        self.assertIn("首次提问", self.cli("scripts/doctor.py", "--startup"))
+        startup = self.cli("scripts/doctor.py", "--startup")
+        self.assertNotIn("首次提问", startup)
+        self.assertNotIn("--hook-guide", startup)
+        self.assertEqual("", self.claim())
         self.assertEqual(before, self.snapshot())
-        self.assertIn("完整教程", self.cli("scripts/doctor.py", "--offer"))
-        self.assertEqual(self.cli("scripts/doctor.py", "--offer"), "")
-        self.assertNotIn("首次提问", self.cli("scripts/doctor.py", "--startup"))
-        self.assertFalse((self.root / "memory").exists())
 
-    def test_read_only_checks_no_automatic_invite_consumption(self):
+    def claim(self):
+        return self.cli("scripts/doctor.py", "--hook-guide")
+
+    def test_summary_mode_is_silent_and_read_only(self):
         self.install()
         before = self.snapshot()
         for _ in range(2):
             out = self.cli("scripts/doctor.py", "--startup")
-            self.assertIn("首次使用", out)
+            self.assertNotIn("首次使用", out)
+            self.assertNotIn("Hooks", out)
+            self.assertNotIn("教程", out)
+            self.assertNotIn("--hook-guide", out)
             self.assertIn("未完成 0 项", out)
+            self.assertEqual(self.claim(), "")
         checks = self.report()
+        self.assertNotIn("tutorial", checks)
         for key in ("profile", "project"):
             self.assertEqual(checks[key]["code"], "blank")
         self.assertEqual(checks["database"]["code"], "ok")
         self.assertEqual(checks["skill"]["code"], "installed")
         self.assertIn(checks["hooks"]["code"], ("off", "unsupported"))
+        for name in ("scripts/tutorial.py", "docs/tutorial.md", "memory/tutorial.sqlite3"):
+            self.assertFalse((self.root / name).exists())
+        for name in (doctor.SKILL, "AGENTS.md", "README.md"):
+            text = (self.root / name).read_text("utf8")
+            self.assertNotIn("tutorial.py", text)
+            self.assertNotIn("新手教程", text)
         self.assertEqual(before, self.snapshot())
-        self.cli("scripts/doctor.py", "--offer", code=2)
-        self.assertIn("完整教程", self.cli("scripts/tutorial.py", "offered"))
-        self.assertNotIn("首次使用", self.cli("scripts/doctor.py", "--startup"))
-        self.cli("scripts/tutorial.py", "dismiss")
-        self.assertNotIn("新手", self.cli("scripts/doctor.py", "--startup"))
-        self.assertEqual(self.report()["tutorial"]["code"], "dismiss")
 
-    def test_progress_survives_upgrade_and_private_details_not_in_report(self):
-        self.install("--name", "仅在当地展示", "--goal", "私有工作目标", "--tutorial", "full")
+    def test_private_details_not_in_diagnostics(self):
+        self.install("--name", "仅在当地展示", "--goal", "私有工作目标")
         (self.root / "PROFILE.md").write_text("这是仅供本机的协作偏好", encoding="utf8")
-        self.cli("scripts/tutorial.py", "next")
-        self.assertIn("2/5", self.cli("scripts/doctor.py", "--startup"))
-        self.cli("scripts/tutorial.py", "pause")
-        self.cli(ROOT / "install.py", self.root, "--upgrade", folder=self.temp)
         out = self.cli("scripts/doctor.py", "--json")
-        self.assertNotIn("仅在当地展示", out)
-        self.assertNotIn("私有工作目标", out)
-        self.assertNotIn("仅供本机", out)
-        self.assertNotIn(str(self.root), out)
+        for value in ("仅在当地展示", "私有工作目标", "仅供本机", str(self.root)):
+            self.assertNotIn(value, out)
         checks = json.loads(out)["checks"]
-        self.assertEqual(checks["tutorial"]["code"], "paused")
         for key in ("project", "profile"):
             self.assertEqual(checks[key]["code"], "present")
-        self.assertNotIn("2/5", self.cli("scripts/doctor.py", "--startup"))
-        self.cli("scripts/tutorial.py", "resume")
-        self.assertIn("2/5", self.cli("scripts/doctor.py", "--startup"))
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows event delivery")
+    def test_only_one_real_reply_claims_guide_even_for_competing_sessions(self):
+        self.install("--auto-memory")
+        before = self.snapshot()
+        for _ in range(2):
+            self.assertEqual(self.state(), "configured")
+            startup = self.cli("scripts/doctor.py", "--startup")
+            self.assertIn("python -X utf8 -B scripts/doctor.py --hook-guide", startup)
+            self.assertNotIn("教程", startup)
+        self.assertEqual(before, self.snapshot())
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(lambda _: self.claim(), range(3)))
+        self.assertCountEqual(results, [doctor.HOOK_GUIDE, "", ""])
+        for key in (
+            "设置",
+            "Hooks",
+            ".codex/hooks.json",
+            "scripts/hooks.py",
+            "信任",
+            "/hooks",
+            "新开对话",
+        ):
+            self.assertIn(key, doctor.HOOK_GUIDE)
+        self.assertNotIn(str(self.root), doctor.HOOK_GUIDE)
+        self.assertEqual((self.root / doctor.GUIDED).read_bytes(), b"")
+        self.assertEqual({k: v for k, v in self.snapshot().items() if k != Path(doctor.GUIDED)}, before)
+        self.assertEqual(self.state(), "configured")
+        self.install("--upgrade")
+        self.assertNotIn("--hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        self.assertEqual(self.claim(), "")
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows event delivery")
+    def test_recheck_before_reply_suppresses_paused_modified_or_triggered_hooks(self):
+        self.install("--auto-memory")
+        self.assertIn("--hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        self.cli("scripts/auto_memory.py", "pause")
+        self.assertEqual(self.claim(), "")
+        self.cli("scripts/auto_memory.py", "resume")
+        config = self.root / doctor.HOOKS
+        data = config.read_bytes()
+        config.write_bytes(b"{}")
+        self.assertEqual(self.claim(), "")
+        config.write_bytes(data)
+        self.hook("SessionStart", source="startup")
+        self.assertEqual(self.state(), "triggered")
+        self.assertEqual(self.claim(), "")
+        self.assertNotIn("--hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        self.assertFalse((self.root / doctor.GUIDED).exists())
 
     def test_missing_database_or_broken_marker_cannot_reinitialize(self):
         self.install()
@@ -132,8 +179,8 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(self.report(1)["workspace"]["code"], "invalid")
         self.assertFalse((self.root / ".setup-invited").exists())
 
-    def test_damage_is_visible_even_when_dismissed(self):
-        self.install("--tutorial", "dismiss")
+    def test_damage_is_visible_during_startup(self):
+        self.install()
         (self.root / doctor.SKILL).unlink()
         self.assertIn("技能文件缺失", self.cli("scripts/doctor.py", "--startup"))
         (self.root / "memory/desk.sqlite3").write_bytes(b"corrupt")
@@ -149,7 +196,7 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("Continuo EXE", warning["text"])
 
     @unittest.skipUnless(sys.platform == "win32", "Windows embedded runtime")
-    def test_bundled_prompts_and_isolated_demo_without_python_on_path(self):
+    def test_bundled_prompts_and_trust_guide_without_python_on_path(self):
         runtime = ROOT / ".validation/v5" / embedded.FILENAME
         if not runtime.is_file():
             self.skipTest("缺少内置 Python 缓存，请先运行 python -X utf8 -B tools/fetch_runtime.py")
@@ -160,7 +207,9 @@ class DoctorTests(unittest.TestCase):
         checks = self.report()
         self.assertIn(embedded.VERSION, checks["python"]["text"])
         self.assertEqual(checks["hooks"]["code"], "configured")
-        self.assertIn(prefix + "tutorial.py offered", self.cli("scripts/doctor.py", "--startup"))
+        self.assertIn(prefix + "doctor.py --hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        self.assertEqual(self.claim(), doctor.HOOK_GUIDE)
+        self.assertEqual(self.claim(), "")
         start = self.hook("SessionStart", source="startup")["hookSpecificOutput"]["additionalContext"]
         self.assertIn(prefix + "doctor.py --startup", start)
         self.assertIn(prefix + "desk.py brief", start)
@@ -169,14 +218,6 @@ class DoctorTests(unittest.TestCase):
         ]
         self.assertIn(prefix + "auto_memory.py keep H-", advice)
         self.assertNotIn(str(self.root), start + advice)
-        self.assertIn("完整教程", self.cli("scripts/tutorial.py", "offered"))
-        quick = self.cli("scripts/tutorial.py", "quick")
-        self.assertIn(prefix + "doctor.py", quick)
-        self.assertIn(prefix + "configure.py enable", quick)
-        self.assertIn(prefix + "tutorial.py status", self.cli("scripts/doctor.py", "--startup"))
-        before = self.snapshot()
-        self.assertIn("S1 v4 已完成", self.cli("scripts/tutorial.py", "demo"))
-        self.assertEqual(before, self.snapshot())
         (self.root / doctor.HOOKS).unlink()
         self.assertIn(prefix + "configure.py repair", self.report(1)["hooks"]["text"])
 
@@ -191,7 +232,7 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(checks["python"]["code"], "runtime")
         self.assertEqual(checks["python"]["severity"], "error")
         self.assertEqual(checks["hooks"]["code"], "launcher")
-        self.assertNotIn("tutorial.py offered", self.cli("scripts/doctor.py", "--startup", code=1))
+        self.assertNotIn("--hook-guide", self.cli("scripts/doctor.py", "--startup", code=1))
         self.assertEqual(before, self.snapshot())
 
     def test_unmanaged_configuration_is_not_adopted(self):

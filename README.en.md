@@ -2,13 +2,13 @@
 
 # Continuo · Pick up where you left off
 
-**0.5.0** · [简体中文](README.md) · [Tutorial](docs/tutorial.md) · [Workspace guide](docs/guide.md) · [Runtime](docs/runtime.md) · [Memory](docs/memory.md) · [Task handoffs](docs/tasks.md)
+**0.5.1** · [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) · [简体中文](README.md) · [Review hooks](docs/hooks.md) · [Workspace guide](docs/guide.md) · [Runtime](docs/runtime.md) · [Memory](docs/memory.md) · [Task handoffs](docs/tasks.md)
 
 Continuo keeps a local workspace for one long-running project. In Codex, one conversation can agree on a scope, another can review the work, and a later session can pick up from recorded decisions, tasks, and evidence.
 
 > “Why did we limit the first edition to two walking routes? Check the files, tell me whether the first route has been verified, and suggest one next step.”
 
-**On Windows x64, run `Continuo-Setup-0.5.0.exe`. No separate Python installation is required.** Codex supplies the model and tools. You do not need a separate model API key. You start new conversations yourself. They share only the project information recorded in the workspace. The setup interface and detailed guides are in Chinese.
+**On Windows x64, download the EXE from the release page. It includes Python.** Codex supplies the model and tools. You do not need a separate model API key. You start new conversations yourself. They share only the project information recorded in the workspace. The setup interface and detailed guides are in Chinese.
 
 ## Choose an installation method
 
@@ -16,15 +16,17 @@ Continuo keeps a local workspace for one long-running project. In Codex, one con
 
 Use Windows 10 or 11 x64 with .NET Framework 4.8. The installer works offline and gives each workspace its own copy of CPython 3.14.11. Setup, upgrades, diagnostics, project commands and optional hooks can run without system Python. Global settings and `PATH` stay unchanged. See [runtime details](docs/runtime.md).
 
-1. Start `Continuo-Setup-0.5.0.exe` and select **新建工作区** (create workspace). Enter a project name and choose a new or empty directory on a local drive. Avoid redirected paths and folders inside another assistant workspace. Existing project materials can stay in their original location.
+1. Run the installer and select **新建工作区** (create workspace). Enter a project name and choose a new or empty directory on a local drive. Avoid redirected paths and folders inside another assistant workspace. Existing project materials can stay in their original location.
 2. Keep the default summary mode unless you want to store selected exchanges. Optional capture requires approval of the project hooks in Codex.
 3. Open the new folder containing `PROJECT.md` in Codex. Try “I’m writing a neighborhood guide. Record our decision to cover two walking routes for the first edition. Set field verification of the first route as the next task.”
+
+If you opted into capture and the configured hooks have yet to report an event, the first reply ends with a one-time review prompt. In Codex desktop, open **Settings → Hooks**. In the CLI, run `/hooks` in this workspace. Check that all four project events run this workspace’s `scripts/hooks.py`. Trust only commands you recognize, keep them enabled, and start a new conversation in the same workspace. See [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
 
 For an existing workspace, choose **升级工作区** (upgrade) or **检查工作区** (read-only check). Select the folder containing `.project-assistant.json`. Upgrading a legacy workspace with the EXE adds a private runtime. Open the workspace directly in Codex for regular use.
 
 ### ZIP or command line
 
-The ZIP requires an existing Python 3.11+ installation. Extract `Project-Assistant-0.5.0.zip`. Open the `Project-Assistant` folder containing `install.py` in Codex and ask “Help me set up a project assistant.” After you confirm the destination, the assistant can run the installer. To do it yourself, run this command in the extracted folder.
+The ZIP requires an existing Python 3.11+ installation. Extract `Project-Assistant-0.5.1.zip`. Open the `Project-Assistant` folder containing `install.py` in Codex and ask “Help me set up a project assistant.” After you confirm the destination, the assistant can run the installer. To do it yourself, run this command in the extracted folder.
 
 ```shell
 python -X utf8 -B install.py "../My guide" --name "Walking guide" --goal "Field-check two routes"
@@ -34,9 +36,8 @@ Open the newly created folder in Codex. Substitute `python3` or `py -3` for `pyt
 
 ## Try a handoff
 
-1. Choose the full tutorial, quick setup, learning as you go, or skip. For ZIP installs, add `--tutorial quick` when creating a workspace to choose quick setup ahead of time. The invitation appears once per directory. The extracted installer folder records the invitation in `.setup-invited` without saving chat content. You can ask to restart the tutorial at any time. Tutorial choices never enable conversation capture.
-2. Before finishing the first conversation, ask “Record what we verified, what is blocking us, and the files the reviewer should check.”
-3. Start another conversation in the same workspace. Ask “Check the files against the task status. What should I do next?” Conversations can claim, hand off, or review tasks. Task versions detect conflicting task updates. Agree separately on who edits each file.
+1. Before finishing the first conversation, ask “Record what we verified, what is blocking us, and the files the reviewer should check.”
+2. Start another conversation in the same workspace. Ask “Check the files against the task status. What should I do next?” Conversations can claim, hand off, or review tasks. Task versions detect conflicting task updates. Agree separately on who edits each file.
 
 The startup brief prioritizes core rules and relevant active memories. Archived items, cleanup candidates, and original quotes are available on demand. Try “Review expired notes and only list recommendations.” Before deleting anything the assistant must show a preview and obtain explicit approval for the items to remove.
 
@@ -63,7 +64,7 @@ The optional `--backup-to` argument requires a new ZIP filename in an existing d
 | Symptom | What to check |
 | --- | --- |
 | Python missing | Use **检查工作区** in the EXE. ZIP users can check for 3.11 or later with `python --version` or `py -3 --version`, or upgrade using the EXE. |
-| No welcome prompt | Ask Codex to read `AGENTS.md` and check the workspace. Verify that the client can load local rules and run scripts. |
+| Need hook review instructions again | Ask Codex to check this workspace’s hooks and explain how to review them. See [Review hooks](docs/hooks.md). |
 | Missing exchanges | Check the workspace in the EXE or follow the installed `README.md` to run `scripts/doctor.py`. Configured hooks, received events, and verified saved exchanges are separate checks. Send a harmless message starting with `【留档】` and look it up after the response finishes. |
 | Upgrade blocked | Wait for pending conversations to finish. Back up and review modified managed files before retrying. Keep locks, pending input, and the database intact. |
 

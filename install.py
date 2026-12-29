@@ -109,6 +109,7 @@ def backup(root, requested, before):
         # Never package arbitrary .gitignore contents, unrelated files, receipts or pending turns.
         selected = ["PROJECT.md", "PROFILE.md", "NOW.md", "memory/INDEX.md"]
         databases = ["memory/desk.sqlite3"]
+        # Keep historical progress as opaque data. Never load retired scripts to inspect it.
         if config.local(root, "memory/tutorial.sqlite3").exists():
             databases.append("memory/tutorial.sqlite3")
         for name in databases:
@@ -122,10 +123,7 @@ def backup(root, requested, before):
         if config.local(root, "memory/auto.paused").exists():
             files["memory/auto.paused"] = b""
         # Verify the same frozen database and Markdown projections that will be archived.
-        config.run_script(stage, "desk", "verify")
-        if len(databases) > 1:
-            config.write_file(stage / config.MARKER, before[config.MARKER])
-            config.run_script(stage, "tutorial", "status")
+        config.run_desk(stage, "verify")
         # Use exclusive creation and keep the descriptor open during verification.
         with open(output, "x+b", opener=lambda name, flags: os.open(name, flags, 0o600)) as dest:
             try:
@@ -179,10 +177,8 @@ def fresh(root, args):
         stage = Path(tmp) / "workspace"
         for name, data in files.items():
             config.write_file(stage / name, data)
-        config.run_script(stage, "desk", "rebuild")
-        if args.tutorial:
-            config.run_script(stage, "tutorial", "--initial", args.tutorial)
-        config.run_script(stage, "desk", "verify")
+        config.run_desk(stage, "rebuild")
+        config.run_desk(stage, "verify")
         if args.runtime_files:
             config.require(*embedded.status(stage, {"runtime": embedded.IDENTITY}))
         if root.exists():
@@ -193,8 +189,8 @@ def fresh(root, args):
 
 def upgrade(root, args):
     config.require(
-        not (args.name or args.goal or args.tutorial),
-        "升级保留项目资料和教程进度。请在工作区中单独调整。",
+        not (args.name or args.goal),
+        "升级保留项目名称和目标。请在工作区中单独调整。",
     )
     with config.changing(root, upgrading=True) as (old, before):
         auto = old["auto_memory"] if args.auto_memory is None else args.auto_memory
@@ -221,11 +217,6 @@ def main():
     parser.add_argument("workspace", type=Path, help="工作区路径，新建时使用不存在或空的目录")
     parser.add_argument("--name", help="单个项目名称，默认目录名")
     parser.add_argument("--goal", help="期望交付的成果，也可在首次对话中说明")
-    parser.add_argument(
-        "--tutorial",
-        choices=("full", "quick", "learn", "dismiss", "offered"),
-        help="仅新建时传入用户已选择的教程模式，不会自动开启对话留档",
-    )
     parser.add_argument(
         "--auto-memory",
         action=argparse.BooleanOptionalAction,
@@ -262,7 +253,6 @@ def main():
         auto = upgrade(root, args) if args.upgrade else fresh(root, args)
         print(f"Continuo {VERSION} 已{'更新' if args.upgrade else '创建'}并核验。")
         print("请在 Codex 中打开", root)
-        print("先介绍项目目标，或直接说“接着上次的进度”。")
         if auto:
             print("已生成项目 Hooks。请检查命令和脚本，再在客户端审阅启用。入库原话为本地明文。")
         else:

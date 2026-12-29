@@ -37,16 +37,22 @@ V3 = {
     "docs/memory.md": "docs/memory.md",
     **{f"scripts/{name}.py": f"scripts/{name}.py" for name in ("lifecycle", "selection", "review")},
 }
-MANAGED = {
+V5 = {
     **V3,
     "docs/runtime.md": "docs/runtime.md",
     "scripts/embedded.py": "scripts/embedded.py",
+}
+RETIRED = frozenset({"scripts/tutorial.py", "docs/tutorial.md"})
+MANAGED = {
+    **{name: source for name, source in V5.items() if name not in RETIRED},
+    "docs/hooks.md": "docs/hooks.md",
 }
 LEGACY = {
     "0.1.0": frozenset(ORIGINAL),
     "0.2.0": frozenset(V2),
     "0.3.0": frozenset(V3),
     "0.4.0": frozenset(V3),
+    "0.5.0": frozenset(V5),
 }
 
 
@@ -129,15 +135,14 @@ def write_file(path, data):
             tmp.unlink(missing_ok=True)
 
 
-def run_script(root, script, *args):
+def run_desk(root, *args):
     # The workspace may contain unrelated Python modules. Load only this bundle's scripts.
-    require(script in {"desk", "tutorial"}, "不支持的安装检查")
     runner = (
-        "import importlib, pathlib, sys\n"
+        "import pathlib, sys\n"
         "sys.path.insert(0, sys.argv.pop(1))\n"
-        "tool = importlib.import_module(sys.argv.pop(1))\n"
-        "tool.ROOT = pathlib.Path(sys.argv.pop(1))\n"
-        "try: tool.main()\n"
+        "import desk\n"
+        "desk.ROOT = pathlib.Path(sys.argv.pop(1))\n"
+        "try: desk.main()\n"
         "except Exception as err: sys.exit(str(err))\n"
     )
     proc = subprocess.run(
@@ -151,7 +156,6 @@ def run_script(root, script, *args):
             "-c",
             runner,
             str(ROOT / "scripts"),
-            script,
             str(root),
             *args,
         ],
@@ -161,7 +165,7 @@ def run_script(root, script, *args):
         encoding="utf-8",
         timeout=90,
     )
-    require(proc.returncode == 0, f"{script} 执行失败。{proc.stderr.strip()}")
+    require(proc.returncode == 0, f"desk 执行失败。{proc.stderr.strip()}")
 
 
 @contextlib.contextmanager
@@ -215,7 +219,7 @@ def inspect_install(root, *, upgrading=False):
         import embedded
 
         require(
-            names == set(MANAGED) and old["runtime"] == embedded.IDENTITY,
+            (names == set(MANAGED) or names == set(V5)) and old["runtime"] == embedded.IDENTITY,
             "工作区内置运行环境标识不兼容。",
         )
         if not upgrading:
@@ -251,10 +255,12 @@ def apply_changes(root, before, files):
             if name in files:
                 write_file(path, files[name])
             else:
-                require(name == HOOKS, "禁止移除项目文件。")
+                # Retire only files from the fingerprint-checked old manifest. Their bytes
+                # remain in before for rollback and in the optional pre-upgrade backup.
+                require(name == HOOKS or name in RETIRED, "禁止移除项目文件。")
                 path.unlink()
             touched.append(name)
-        run_script(root, "desk", "verify")
+        run_desk(root, "verify")
         if ".continuo/python/python.exe" in files:
             import embedded
 

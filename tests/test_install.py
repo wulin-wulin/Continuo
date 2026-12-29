@@ -20,9 +20,8 @@ V2_FILES = (
     "scripts/configure.py",
     "scripts/receipts.py",
     "scripts/doctor.py",
-    "scripts/tutorial.py",
-    "docs/tutorial.md",
 )
+RETIRED = ("scripts/tutorial.py", "docs/tutorial.md")
 
 
 class InstallTests(unittest.TestCase):
@@ -70,6 +69,7 @@ class InstallTests(unittest.TestCase):
             "PROFILE.md",
             "NOW.md",
             "docs/tasks.md",
+            "docs/hooks.md",
             "memory/desk.sqlite3",
             "scripts/desk.py",
             *V2_FILES,
@@ -105,7 +105,18 @@ class InstallTests(unittest.TestCase):
         marker = self.target / ".project-assistant.json"
         meta = json.loads(marker.read_bytes())
         meta["version"] = version
-        for path in V5_FILES + V3_FILES + (V2_FILES if version == "0.1.0" else ()):
+        removed = ["docs/hooks.md"]
+        if version in ("0.1.0", "0.2.0"):
+            removed.extend(V5_FILES + V3_FILES)
+        if version == "0.1.0":
+            removed.extend(V2_FILES)
+        else:
+            for path in RETIRED:
+                # An older managed module must never be imported to perform the upgrade.
+                data = b"raise RuntimeError('retired module')"
+                (self.target / path).write_bytes(data)
+                meta["managed"][path] = hashlib.sha256(data).hexdigest()
+        for path in removed:
             (self.target / path).unlink()
             del meta["managed"][path]
         guide = self.target / "README.md"
@@ -136,24 +147,44 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((self.target / "scripts/configure.py").is_file())
         self.assertFalse((self.target / "memory/tutorial.sqlite3").exists())
 
-    def test_installer_forwards_only_explicit_tutorial_choices(self):
-        self.install("--tutorial", "quick")
-        self.assertFalse((self.target / ".codex/hooks.json").exists())
-
-        def status():
-            return self.execute([*PYTHON, "scripts/tutorial.py", "status"], cwd=self.target)
-
-        report = status()
-        self.assertIn("选择记忆方式", report)
-        self.assertIn("认识项目", report)
-        self.assertNotIn("体验协作", report)
+    def test_no_tutorial_installed_or_exposed(self):
+        self.install("--tutorial", "quick", reject=True)
+        self.assertFalse(self.target.exists())
+        self.assertNotIn("--tutorial", self.install("--help"))
+        self.install()
+        for name in (*RETIRED, "memory/tutorial.sqlite3"):
+            self.assertFalse((self.target / name).exists())
+        # Foreign files with retired names never belonged to this workspace's program.
+        for name in RETIRED:
+            (self.target / name).write_bytes(b"unmanaged")
         self.install("--upgrade")
-        self.assertEqual(status(), report)
-        self.install("--upgrade", "--tutorial", "dismiss", reject=True)
-        self.assertEqual(status(), report)
-        self.target = self.temp / "已邀请"
-        self.install("--tutorial", "offered")
-        self.assertIn("已邀请", status())
+        for name in RETIRED:
+            self.assertEqual((self.target / name).read_bytes(), b"unmanaged")
+
+    def test_modified_retired_files_are_not_deleted(self):
+        self.install()
+        self.older_manifest("0.5.0")
+        for name in RETIRED:
+            path = self.target / name
+            original = path.read_bytes()
+            path.write_bytes(b"customized")
+            before = self.snapshot()
+            self.install("--upgrade", reject=True)
+            self.assertEqual(self.snapshot(), before)
+            path.write_bytes(original)
+
+    def test_failed_upgrade_rolls_back_retired_files_and_manifest(self):
+        self.install()
+        self.older_manifest("0.5.0")
+        (self.target / "NOW.md").write_text("模拟校验失败", encoding="utf8")
+        before = self.snapshot()
+        self.install("--upgrade", reject=True)
+        self.assertEqual(self.snapshot(), before)
+        self.desk("rebuild")
+        self.install("--upgrade")
+        self.assertTrue((self.target / "docs/hooks.md").is_file())
+        for name in RETIRED:
+            self.assertFalse((self.target / name).exists())
 
     def test_v2_conflicting_new_files_are_not_overwritten(self):
         self.install()
@@ -163,10 +194,8 @@ class InstallTests(unittest.TestCase):
         self.install("--upgrade", reject=True)
         self.assertEqual(self.snapshot(), before)
 
-    def test_v2_preserves_progress_and_private_files(self):
-        self.install("--tutorial", "quick")
-        self.execute([*PYTHON, "scripts/tutorial.py", "next"], cwd=self.target)
-        self.execute([*PYTHON, "scripts/tutorial.py", "pause"], cwd=self.target)
+    def test_v2_preserves_private_files(self):
+        self.install()
         self.desk(
             "note",
             "N7",
@@ -194,8 +223,8 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual((self.target / path).read_bytes(), original, str(path))
         for name in V3_FILES:
             self.assertEqual((self.target / name).read_bytes(), (INSTALLER.parent / name).read_bytes())
-        status = self.execute([*PYTHON, "scripts/tutorial.py", "status"], cwd=self.target)
-        self.assertIn("已暂停", status)
+        for name in RETIRED:
+            self.assertFalse((self.target / name).exists())
         self.assertIn("清单有十页", self.desk("show", "N7"))
         self.desk("verify")
         self.assertEqual(database.read_bytes(), before[database.relative_to(self.target)])
