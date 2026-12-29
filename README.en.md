@@ -2,38 +2,41 @@
   <img src="assets/continuo-banner.svg" alt="Continuo" width="500">
 </p>
 
-<p align="center"><strong>Start a fresh Codex chat and pick up where you left off.</strong></p>
+<p align="center"><strong>A Codex assistant for long-running projects</strong></p>
 
 <p align="center">
   <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">简体中文</a> · <a href="docs/guide.md">User guide (Chinese)</a>
 </p>
 
-I wanted a little JARVIS for a project I was working on in Codex. Whenever I had a great idea, I wanted to be able to ask, “Haven't we talked about this before? Why did we drop it?”
+**Continuo lets Codex chats share project notes and track work across conversations.**
 
-I built it for that one project, then packaged it up as **Continuo** so I could use it on others. Each project gets its own local workspace where Codex chats share notes and a task list.
+Project files show the latest plan. The reasons behind it and the checks still due are often scattered across the conversations that led to it.
 
-## Using Continuo to maintain Continuo
+Continuo keeps those records in a separate local workspace for each project. A new Codex chat can pick up where you left off or take over a task from another chat.
 
-We [removed the tutorial in 0.5.1](https://github.com/wulin-wulin/Continuo/commit/9cfd24f9d3645af725776369c883baa638e04e29). I used that change to try a small experiment. Could a fresh Codex chat tell me why?
+## Features
 
-![Two chats in a demo workspace. The first records the decision to remove the tutorial. The next finds that it got in the way of the first request and that someone still needs to check whether upgrades preserve progress.](assets/handoff.en.svg)
+| Feature | How it works in Codex |
+| --- | --- |
+| [Project brief](docs/guide.md) | Each chat starts with project goals, open tasks and relevant decisions. No need to assemble a recap by hand. |
+| [Decision history](docs/memory.md) | Look up a decision by topic, see its rationale and source, and trace earlier versions when plans change. |
+| [Task handoffs](docs/tasks.md) | Record the owner, next step and evidence for review. A stale update can't overwrite a task after handoff. |
+| [Memory controls](docs/memory.md) | Keep standing requirements in view and archive past work. Preview records and confirm the ones to delete. |
 
-I used a fresh workspace for this demo. The second chat had access to one decision and one open task. It never saw the first conversation. The exchange above is abridged and translated.
+## Example · Weekend screening
+
+In this fictional project, a team plans seating for a film screening in one chat. Before registration opens, a new chat checks the number of public seats and identifies what still needs testing.
+
+![Fictional example. A venue seats 120, with 12 seats for guests and 8 for staff. A new chat confirms the 100 public seats and flags the waitlist test for the 101st signup.](assets/handoff.en.svg)
 
 <details>
-<summary>See what the second chat found (terminal replay, in Chinese)</summary>
+<summary>View the demo workspace records (terminal replay in Chinese)</summary>
 
-The brief in the demo workspace pointed the second chat to decision `D1` and task `T1`. The replay shows the actual output from looking up the decision, reading the task history and checking the record count.
+The example uses the default summary mode. The workspace holds one decision about seat allocation (`D1`) and one pending test (`T1`). The new chat can look up both records without the original transcript.
 
-![The terminal shows the reason for removing the tutorial, the outstanding check on the old progress file, and one saved summary with zero messages.](assets/desk-replay.svg)
-
-The demo stops at the handoff. You can see the check itself in the [upgrade and restore test](https://github.com/wulin-wulin/Continuo/blob/main/tests/test_upgrade_safety.py). It saves progress in an older workspace layout, compares the file after upgrading, then reads the progress back from a restored backup.
+![Actual queries in the fictional screening workspace show the seating decision, the pending waitlist test and a count of one summary and zero messages.](assets/desk-replay.svg)
 
 </details>
-
-Each new chat starts with a short brief. Ask about a decision and Codex can look up [the reasoning and source](docs/memory.md), even if you later changed your mind.
-
-You can also have one chat write code and open another to review it. The first chat can list the files it changed, tests it ran and questions it left open in a [shared task](docs/tasks.md). After the handoff, a stale update can't overwrite that task. You still need to coordinate edits to the files themselves.
 
 ## Get started on Windows
 
@@ -45,7 +48,7 @@ You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer in
 
 If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
 
-**The demo uses the default summary mode.** Project notes and tasks are stored locally in plain text. Keep your workspace and backups private. Content you send to the model is subject to your Codex data settings.
+**Data and privacy**　Continuo saves summaries by default. Capturing original messages is optional. Project notes and tasks are stored locally in plain text. Keep your workspace and backups private. Content you send to the model is subject to your Codex data settings.
 
 <details>
 <summary>Optional capture of selected conversations</summary>
