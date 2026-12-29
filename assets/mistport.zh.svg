@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="282" viewBox="0 0 1000 282" role="img" aria-labelledby="title desc">
+  <title id="title">雾港来信</title>
+  <desc id="desc">雾港的灯塔照亮了码头。项目中已有 24 张地图，680 份美术素材和 126 条试玩反馈。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #fbfaff }
+    .head { font-size: 57px; font-weight: 700; letter-spacing: 4px }
+    .sub { font-size: 22px; fill: #e0dfff; font-weight: 500 }
+    .figure { font-size: 38px; font-weight: 650; font-variant-numeric: tabular-nums }
+    .note { font-size: 21px; fill: #d5d8ff }
+  </style>
+  <defs>
+    <clipPath id="crop"><rect width="1000" height="282" rx="18"/></clipPath>
+    <linearGradient id="twilight" x2="0" y2="1">
+      <stop stop-color="#242254"/><stop offset=".36" stop-color="#776bb1"/><stop offset=".66" stop-color="#faaf99"/><stop offset=".79" stop-color="#ffd7a2"/>
+    </linearGradient>
+    <linearGradient id="bay" x2="0" y2="1">
+      <stop stop-color="#ba8fac"/><stop offset=".24" stop-color="#8270a9"/><stop offset="1" stop-color="#303665"/>
+    </linearGradient>
+    <linearGradient id="dusk">
+      <stop stop-color="#111331"/><stop offset=".28" stop-color="#191a43"/><stop offset=".45" stop-color="#1d2051" stop-opacity=".95"/>
+      <stop offset=".66" stop-color="#231448" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="light">
+      <stop stop-color="#ffda95" stop-opacity="0"/><stop offset="1" stop-color="#ffffc6" stop-opacity=".93"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#fffbd2"/><stop offset=".21" stop-color="#ffce78" stop-opacity=".7"/><stop offset="1" stop-color="#ffbc66" stop-opacity="0"/>
+    </radialGradient>
+    <g id="windows" fill="#ffd48a">
+      <path d="M0 0h3v5h-3zM7 0h3v5H7zM14 0h3v5h-3z"/>
+    </g>
+    <g id="house">
+      <path d="M0 0h30v21H0z" fill="#3e3859"/>
+      <path d="M30 0l9-10 8 10v21H30z" fill="#252746"/>
+      <path d="M-3 1l10-13h33L30 1Z" fill="#191e44"/>
+      <path d="M11-9v-11h5v11z" fill="#24274b"/>
+      <use xlink:href="#windows" x="6" y="7"/>
+      <path d="M36 4h4v7h-4z" fill="#eb9a65"/>
+    </g>
+    <path id="fir" d="M0 0l-9 31h4l-9 19h6l-10 20h36L8 50h6L5 31h4Z"/>
+    <path id="bird" fill="none" stroke-linecap="round" stroke-width="2" stroke="#332956" d="M0 0q6-1 9 5 3-8 10-9"/>
+    <path id="spark" d="M0-5L1-1 5 0 1 1 0 5-1 1-5 0-1-1Z"/>
+  </defs>
+  <g clip-path="url(#crop)">
+    <rect width="1000" height="282" fill="url(#twilight)"/>
+    <g fill="#fff6d9">
+      <path d="M607 17h2v2h-2zm65 17h2v2h-2zm44 55h2v2h-2zm84-55h2v2h-2zm112-16h2v2h-2zm21 28h2v2h-2zm-366 22h2v2h-2zm281-58h2v2h-2zm-103 28h2v2h-2zm-127 40h2v2h-2zm57 27h2v2h-2zm78-46h2v2h-2z"/>
+      <use xlink:href="#spark" x="657" y="51"/><use xlink:href="#spark" x="956" y="32"/><use xlink:href="#spark" x="778" y="17"/>
+      <path d="M712 22a19 19 0 1 0 23 25 21 21 0 0 1-23-25" fill="#fff2cd"/>
+    </g>
+    <g fill="#ffdfd3" opacity=".29">
+      <path d="M958 75h42V60h-20v3h-8v5h-14v3h-19v4zM524 113h180v-3h-67v-4h-9v-5h-19V95h-46v7h-39z"/>
+      <path d="M664 145h166v-2h-54v-4h-17v-4h-22v-3h-10v6h-19v3h-44zM936 86h41v2h-41z"/>
+    </g>
+    <path d="M375 212l135-65 42 10 44-28 59 43 29-8 52 25 47-12 35-23 42 5 42-20 98-21v122H375Z" fill="#816e9a"/>
+    <path d="M348 219l80-55 75-19 65 13 65 33 43-7 36 11 30-1 41 9 24-11 62-22 99-10 40-29v101H348Z" fill="#635b88"/>
+    <path d="M0 209h1000v73H0z" fill="url(#bay)"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M583 216h99m40 0h35m-140 5h89m31 2h39m-125 1h28m-42 14h56m44 3h36m-91 5h32m-67 7h73m-50 7h37m11 9h31m-151-3h69" stroke="#e9adba" stroke-width="2.5"/>
+      <path d="M728 213h36m-32 6h19m-27 6h23m-12 4h36m-52 3h22m-16 6h15m-8 8h26m-40 6h28" stroke="#ffdcad" stroke-width="2"/>
+    </g>
+    <g transform="translate(632 177) scale(.75)">
+      <path d="M0 44h78l-12 9H12Z" fill="#292c51"/>
+      <path d="M40 0v40H9ZM44 13v27h23Z" fill="#ffe8c0"/>
+    </g>
+    <use xlink:href="#bird" x="737" y="104"/><use xlink:href="#bird" transform="translate(768 114) scale(.6)"/>
+    <use xlink:href="#bird" transform="translate(706 120) scale(.49)"/>
+    <path d="M917 191l45-36 38-8v58Z" fill="#303353"/>
+    <g fill="#303353">
+      <use xlink:href="#fir" transform="translate(960 85) scale(1.24)"/><use xlink:href="#fir" transform="translate(978 109) scale(.86)"/>
+      <use xlink:href="#fir" transform="translate(998 62) scale(1.48)"/><use xlink:href="#fir" transform="translate(939 116) scale(.9)"/>
+    </g>
+    <use xlink:href="#house" x="812" y="164"/><use xlink:href="#house" x="903" y="153"/>
+    <g transform="translate(882 61)">
+      <path d="M-30 117L-17 12h34l13 105Z" fill="#ebc7b2"/>
+      <path d="M1 12h16l13 105H6Z" fill="#756188"/>
+      <path d="M-20 37h40l3 24h-46zM-26 87h52l3 23h-58z" fill="#be575c"/>
+      <path d="M4 37h16l3 24H4zM5 87h21l3 23H6z" fill="#673759"/>
+      <path d="M-28 8h56v6l-8 5h-40l-8-5zM-6 116v-15a6 6 0 0 1 12 0v15ZM-4 69h6v11h-6zm0-47h6v9h-6z" fill="#272347"/>
+      <path d="M-16-13h32V9h-32ZM-22-12L-3-25l3-12 3 12 19 13z" fill="#231e40"/>
+      <path d="M-13-10h26V6h-26Z" fill="#fff6ba"/>
+      <path d="M-28 9V-1h56V9m-50-10V9M23-1V9" fill="none" stroke="#393055" stroke-width="2"/>
+    </g>
+    <path d="M874 54L512 38v124L874 65Z" fill="url(#light)" opacity=".65"/>
+    <circle cx="880" cy="59" r="56" fill="url(#aura)"/><ellipse cx="880" cy="59" rx="12" ry="7" fill="#ffffdf"/>
+    <path d="M1000 161l-38 7-36-1-32 3-21 7-39 3-31 6-7 13-27 7-12 16 60 5 11 9 83 17 89 5Z" fill="#222748"/>
+    <path d="M788 204l11-14 43-5 36-3-9 11-36 2zM927 175l-29 14 21 2 22-17zM763 219l12-9 22-4-11 9z" fill="#484164"/>
+    <path d="M886 177l-34 5 35 2-58 11 59-8-23 11 39-12-30-5Z" fill="#f2b887"/>
+    <path d="M1000 195l-80 3-20 12-17 3-22 13-40 10-20 13-51 9-48 24h298Z" fill="#141a37"/>
+    <g fill="#141a37">
+      <use xlink:href="#fir" transform="translate(956 149) scale(1.32)"/><use xlink:href="#fir" transform="translate(984 115) scale(1.43)"/>
+      <use xlink:href="#fir" transform="translate(927 165) scale(.85)"/>
+    </g>
+    <rect width="1000" height="282" fill="url(#dusk)"/>
+    <g transform="translate(42 0)">
+      <g transform="translate(1 37)" fill="none" stroke="#f5cb98" stroke-width="2.3" stroke-linejoin="round">
+        <rect width="28" height="20" rx="3"/><path d="M1 2l13 10L27 2"/>
+      </g>
+      <text x="43" y="55" class="sub">独立解谜游戏   ·   展会试玩版</text>
+      <text y="130" class="head">雾港来信</text>
+      <path d="M1 157H431" stroke="#888cb4" stroke-opacity=".53"/>
+      <g class="figure"><text y="209">24</text><text x="142" y="209">680</text><text x="302" y="209">126</text></g>
+      <g class="note"><text y="245">张地图</text><text x="142" y="245">份美术素材</text><text x="302" y="245">条试玩反馈</text></g>
+    </g>
+  </g>
+</svg>

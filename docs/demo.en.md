@@ -17,49 +17,62 @@
 
 ---
 
-## A new chat. One word. “Continue.”
+## One developer, six months, one indie game
 
-**How much sun could you avoid by walking two extra minutes?**
+![Letters from Mistport. A lighthouse overlooks the harbor. The project includes 24 maps, 680 art assets and 126 playtest notes.](../assets/mistport.en.svg)
 
-We're building a shade map for a city. Pick a time and a destination and the map will suggest a route that keeps you out of the sun.
+After six months of solo development, *Letters from Mistport* makes its public debut at a game expo tomorrow. Tonight, with one last check before you package the build, your Codex chat fills up.
 
-First we need to line up the streets, buildings and trees. Then we need to work out which stretches of sidewalk fall in the shade at each hour. Finally, there are 120 trips to check.
-
-### Week one · You set the ground rule
-
-> A detour is fine, but it can’t add more than two minutes to the fastest route.
-
-Continuo records that decision. Over the next few weeks, you and Codex use several chats to clean up the data, build the route planner and check its results.
-
-### Week three · Another chat spots a problem
-
-You've checked 119 trips. On the last one, from the library to the metro, the planner claims that River Road is almost entirely in the sun at 4 p.m. But the street is lined with trees.
-
-A whole row of trees was missing from the map. Codex corrects the data and leaves a handoff note.
-
-> Updated the shade data for River Road. Only the library-to-metro trip remains. Recalculate it for 4 p.m.
-
-### Week four · Back at your desk
-
-You open a fresh Codex chat in the same workspace. You don't dig up the earlier conversation or repeat the rule about detours.
+You open a new chat in the same workspace and type one word.
 
 > **You**　Continue.
+>
+> **Continuo**　Hold off on packaging it. **The English hint sends players to a clock tower they can’t enter in the expo build.**
+>
+> Last month we moved the lighthouse key to the opening letter to fit a ten-minute demo slot. The Chinese hint points to the envelope. In English, it still says “Find the key in the clock tower.”
+>
+> Next up, fix that line and start a fresh save in each language to check that both paths lead to lighting the beacon.
 
-> **Continuo**　The last trip is from the library to the metro. The missing trees on River Road are back on the map. I’ll rerun the 4 p.m. comparison and keep the detour within your two-minute limit.
+You never mentioned the clock tower or pasted an old conversation. How did Continuo know where to look?
 
-#### 4 p.m.　City Library → Metro Station
+### How did we get here?
 
-| Route | Walk | In sun | Extra |
-| --- | ---: | ---: | ---: |
-| Central Avenue | 12 min | 9 min | 0 min |
-| **River Road** | **14 min** | **4 min** | **2 min** |
-| Linden Lane | 17 min | 2 min | 5 min |
+**Month one. A folder full of loose ends.**
 
-> **Continuo**　Take River Road. Two extra minutes on foot save you five in the sun. Linden Lane has more shade, but it adds five minutes to the trip.
+> **You**　Here’s the script, the artwork and the code. I’ve got six months to get this ready for the expo, and it’s just me. Where do I start?
+>
+> **Continuo**　I checked the script against the maps. Let’s get one route working. Pick up the letter at the pier, find the key in the clock tower, then light the beacon. I’ve listed the scenes and props along that route and flagged two missing illustrations. The side quests can wait.
 
-The new chat picked up the data correction from week three and honored the decision you made in week one.
+**Month three. Three rounds of playtesting, 126 pieces of feedback.**
 
-<sub>This example uses synthetic data and sample dialogue. Chats pick up decisions, progress and results saved in the same workspace.</sub>
+> **You**　I’ve put the surveys, chat logs and my notes in the folder. What should I tackle first?
+>
+> **Continuo**　The clock tower. I grouped the feedback by level. Some people said they couldn’t get the key. Others said the clock face was too dark. Your notes show both groups missed the handle behind the clock hands.
+
+**Month five. The organizers cut each demo slot in half.**
+
+> **You**　We’ve got ten minutes now. I want to keep the moment when you light the beacon.
+>
+> **Continuo**　In the last playtest, finding the key took longer than anything else. Put it in the opening letter and players can head straight to the lighthouse. We can keep the tower in the full game.
+>
+> **You**　Let’s do that. Check the hints in both languages.
+
+A month later, you just said “Continue.” Continuo found your request to check both languages on the project’s task list.
+
+From sorting through early sketches to checking one last line of dialogue, **you’ve switched chats dozens of times. It still feels like working with the same assistant.**
+
+<details>
+<summary>How did Continuo spot the outdated hint?</summary>
+
+![Decision D1 moves the key to an envelope. The Chinese hint in dialogue/zh.csv is current. The English hint in dialogue/en.csv still points to the clock tower. Task T1 stays open for a fix and a fresh playtest.](../assets/mistport-review.en.svg)
+
+One chat handled level design and another reviewed the text. Following task `T1`, Codex checked `pier_hint` in both files and recorded the mismatch and the need to retest.
+
+The dialogue above illustrates the handoff. The excerpts below come from actual queries in an isolated workspace. The default summary mode retained decision `D1` and the task history without a chat transcript. The English fix and both playtests are still pending.
+
+![Actual workspace queries in Chinese. D1 records the expo decision. T1 moves from level design to review. The English hint and both playtests remain open.](../assets/mistport-log.svg)
+
+</details>
 
 ---
 

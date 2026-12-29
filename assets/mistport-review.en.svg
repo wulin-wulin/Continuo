@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="348" viewBox="0 0 960 348" role="img" aria-labelledby="title desc">
+  <title id="title">Letters from Mistport · Expo review</title>
+  <desc id="desc">The English hint still sends players to a level the expo build skips.</desc>
+  <style>
+    text { font: 23px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #edeffd }
+    .mono { font: 22px Consolas, "SFMono-Regular", "Liberation Mono", monospace; fill: #c0baff }
+    .label { font-size: 19px; fill: #cbc5f9; font-weight: 600 }
+    .pass { fill: #86edc8 }
+    .attention { fill: #ffd28d }
+    .bold { font-weight: 600 }
+  </style>
+  <rect width="960" height="348" rx="18" fill="#191a33"/>
+  <path d="M42 0h38v67L61 55 42 67Z" fill="#8775f8"/>
+  <path d="M61 15q1 12 12 13-11 1-12 13-1-12-12-13 11-1 12-13Z" fill="white"/>
+  <text x="105" y="51" class="bold">D1   Skip the tower. Put the key in the opening letter.</text>
+  <rect x="40" y="94" width="880" height="143" rx="11" fill="#101127"/>
+  <text x="64" y="133" class="mono">pier_hint</text>
+  <text x="286" y="132" class="label">Pier hint in each language</text>
+  <path d="M64 149h828M254 112v103" stroke="#393852"/>
+  <text x="64" y="183" class="mono">dialogue/zh.csv</text>
+  <text x="286" y="183" class="pass">打开信封，取出灯塔钥匙。</text>
+  <text x="64" y="217" class="mono">dialogue/en.csv</text>
+  <text x="286" y="217" class="attention">Find the key in the clock tower.</text>
+  <circle cx="60" cy="292" r="16" fill="none" stroke="#ffd28d" stroke-width="2.5"/>
+  <path d="M60 282v10l6 4" fill="none" stroke="#ffd28d" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="104" y="300" class="attention">T1   Fix the English hint. Test both languages with fresh saves.</text>
+</svg>
