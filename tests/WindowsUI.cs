@@ -85,6 +85,8 @@ public static class WindowsUI
         Check(launches.IsEmpty,"Probe requested a launch");
         Frame("create");
         Input("Location").Text=path;
+        // Windows TEMP may use an 8.3 alias. Exercise that input, then compare the expanded path.
+        path=Path.GetFullPath(path);
         var creating=window.Submit();
         await window.Submit(); // Ignore another submit while the installer is busy.
         await creating;
