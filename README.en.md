@@ -1,134 +1,91 @@
-![Continuo](assets/continuo-banner.svg)
+<p align="center">
+  <img src="assets/continuo-banner.svg" alt="Continuo" width="500">
+</p>
 
-# A personal assistant for long-running Codex projects
+<p align="center"><strong>Start a fresh Codex chat and pick up where you left off.</strong></p>
 
-[**Download for Windows**](https://github.com/wulin-wulin/Continuo/releases/latest) · [简体中文](README.md) · [Workspace guide](docs/guide.md)
+<p align="center">
+  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">简体中文</a> · <a href="docs/guide.md">User guide (Chinese)</a>
+</p>
 
-Imagine having a little of Marvel’s **JARVIS** in Codex. You come back after two weeks, start a fresh chat, and ask, **“How’s that project coming along?”**
+I wanted a little JARVIS for a project I was working on in Codex. Whenever I had a great idea, I wanted to be able to ask, “Haven't we talked about this before? Why did we drop it?”
 
-Continuo follows one project across Codex conversations. It keeps a local record of what you decided, why you chose it, and what still needs checking.
+I built it for that one project, then packaged it up as **Continuo** so I could use it on others. Each project gets its own local workspace where Codex chats share notes and a task list.
 
-> **Example · A new conversation two weeks later**
->
-> **You**　Our flashcard app still has no sign-in. Can we ship on Friday?
->
-> **Continuo**　We put sign-in in the second release. You wanted people to be able to study on the subway without a connection, so offline study comes first.
->
-> I checked `test-notes.md`. Studying offline passed. **One check is still open.** If someone closes the app and reopens it offline, is their progress still there? I’d run that test today before committing to Friday.
+## Using Continuo to maintain Continuo
 
-## Where Continuo makes a difference
+We [removed the tutorial in 0.5.1](https://github.com/wulin-wulin/Continuo/commit/9cfd24f9d3645af725776369c883baa638e04e29). I used that change to try a small experiment. Could a fresh Codex chat tell me why?
 
-### Compared with keeping everything in one long chat
+![Two chats in a demo workspace. The first records the decision to remove the tutorial. The next finds that it got in the way of the first request and that someone still needs to check whether upgrades preserve progress.](assets/handoff.en.svg)
 
-- **Skip the recap.** Each new conversation starts with a [project brief](docs/memory.md) covering your goal, confirmed decisions, and next steps. Older proposals and discussion details stay out of the way until you ask for them.
-- **Avoid reopening settled questions.** Ask why sign-in was postponed. Continuo can look up the recorded decision and its source, including which decision replaced an earlier plan.
-
-### Compared with opening several chats in the same Codex project
-
-- **Hand work off without piecing together separate threads.** One conversation can implement a change and another can review it. The [handoff](docs/tasks.md) records who has the task, which files to check, and what’s left. A stale update can’t overwrite a newer task record.
-- **See what’s actually been verified.** Writing the code to save progress is one milestone. Reopening the app offline and finding yesterday’s progress is another. The next conversation can see the evidence and the checks still due.
-
-Each workspace follows one project. You start and direct the conversations in Codex. Continuo gives them shared project notes and task records. Task versions protect those records. You still decide who edits each file.
-
-## Try it in two conversations
-
-1. [Download the installer](https://github.com/wulin-wulin/Continuo/releases/latest). Select **新建工作区** (new workspace) and choose a new or empty folder. Opening the project in Codex after creation is on by default.
-2. **Set the scope in the first conversation.** Try this prompt.
-
-   > I’m building a flashcard app. People should be able to study on the subway without a connection. Defer sign-in and sync to the second release. Record that decision and why. Add a pending check for whether progress survives an offline restart.
-
-3. **Start a new chat in the same workspace.** No need to paste in the first chat.
-
-   > Why haven’t we built sign-in yet? What should I test first today?
-
-Look for the reason behind the release decision and a test still marked as pending. Default summary mode is enough to try this. Hooks are optional.
-
-## Installation and maintenance
-
-Windows 10/11 x64 · .NET Framework 4.8 · Codex. Python is included. Codex supplies the model and tools. No separate model API key is needed. The installer and detailed guides are in Chinese. Current release **0.5.2**.
+I used a fresh workspace for this demo. The second chat had access to one decision and one open task. It never saw the first conversation. The exchange above is abridged and translated.
 
 <details>
-<summary><strong>Windows setup, opening the project, and optional conversation capture</strong></summary>
+<summary>See what the second chat found (terminal replay, in Chinese)</summary>
 
-Use Windows 10 or 11 x64 with .NET Framework 4.8. The installer works offline and gives each workspace its own copy of CPython 3.14.11. Setup, upgrades, diagnostics, project commands and optional hooks can run without system Python. Global settings and `PATH` stay unchanged. See [runtime details](docs/runtime.md).
+The brief in the demo workspace pointed the second chat to decision `D1` and task `T1`. The replay shows the actual output from looking up the decision, reading the task history and checking the record count.
 
-1. Run the installer and select **新建工作区** (create workspace). Enter a project name and choose a new or empty directory on a local drive. Avoid redirected paths and folders inside another assistant workspace. Existing project materials can stay in their original location.
-2. **创建完成后在 Codex 中打开项目** (open in Codex after creation) is checked by default. Click **创建工作区**. Once the new workspace passes verification, the installer asks the Codex desktop app to open it. Uncheck the option to open it later.
-3. Check that Codex has opened the new project.
+![The terminal shows the reason for removing the tutorial, the outstanding check on the old progress file, and one saved summary with zero messages.](assets/desk-replay.svg)
 
-If the project does not open, click **在 Codex 中打开** to retry, or copy the path and add the folder containing `PROJECT.md` in Codex. No Codex CLI installation is required.
+The demo stops at the handoff. You can see the check itself in the [upgrade and restore test](https://github.com/wulin-wulin/Continuo/blob/main/tests/test_upgrade_safety.py). It saves progress in an older workspace layout, compares the file after upgrading, then reads the progress back from a restored backup.
 
-Summary mode is the default. If you opted into capture and the configured hooks have yet to report an event, the first reply ends with a one-time review prompt. In Codex desktop, open **Settings → Hooks**. In the CLI, run `/hooks` in this workspace. Check that all four project events run this workspace’s `scripts/hooks.py`. Trust only commands you recognize, keep them enabled, and start a new conversation in the same workspace. See [project hook instructions](docs/hooks.md) and [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
+</details>
 
-For an existing workspace, choose **升级工作区** (upgrade) or **检查工作区** (read-only check). Select the folder containing `.project-assistant.json`. Upgrading a legacy workspace with the EXE adds a private runtime. Open the workspace directly in Codex for regular use.
+Each new chat starts with a short brief. Ask about a decision and Codex can look up [the reasoning and source](docs/memory.md), even if you later changed your mind.
+
+You can also have one chat write code and open another to review it. The first chat can list the files it changed, tests it ran and questions it left open in a [shared task](docs/tasks.md). After the handoff, a stale update can't overwrite that task. You still need to coordinate edits to the files themselves.
+
+## Get started on Windows
+
+You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer includes Python. You don't need a separate model API key. The installer and detailed guides are in Chinese.
+
+1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.2.exe`. Choose **新建工作区** (new workspace).
+2. Pick a new or empty local folder. Your project files can stay where they are. By default, the installer asks Codex to open the new folder after setup.
+3. Tell Codex what you're working on and where the files are. Next time, open a new chat in the same workspace.
+
+If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
+
+**The demo uses the default summary mode.** Project notes and tasks are stored locally in plain text. Keep your workspace and backups private. Content you send to the model is subject to your Codex data settings.
+
+<details>
+<summary>Optional capture of selected conversations</summary>
+
+On Windows, check **配置关键对话留档** during setup or ask the assistant to configure capture later. Windows protects pending input under your user account. Selected exchanges are stored in plain text once paired.
+
+In Codex, go to **Settings → Hooks** and [review the four project commands](docs/hooks.md). Enable only commands you trust, then start a new chat in that workspace. Prefix a prompt with `【不记】` to exclude a turn or ask to pause automatic capture.
+
+The [memory guide](docs/memory.md) covers corrections, archiving and cleanup. Permanent deletion requires a preview and your explicit approval of the items in that batch.
 
 </details>
 
 <details>
-<summary><strong>ZIP or command line</strong></summary>
+<summary>Upgrade, check or restore a workspace</summary>
 
-The ZIP requires an existing Python 3.11+ installation. Extract `Project-Assistant-0.5.2.zip`. Open the `Project-Assistant` folder containing `install.py` in Codex and ask “Help me set up a project assistant.” After you confirm the destination, the assistant can run the installer. To do it yourself, run this command in the extracted folder.
+Finish active writes and wait for any pending exchanges to pair. Select **升级工作区** (upgrade) or **检查工作区** (read-only check) in the EXE and point it at the folder containing `.project-assistant.json`. Upgrading preserves your records and capture preference. Continue using the EXE for workspaces with bundled Python.
+
+Leave the backup option checked. The plain-text ZIP covers assistant records and managed program files. Back up your work and external materials separately. To restore, extract a trusted backup into a **new, empty directory**, then upgrade it with the EXE to restore Python and verify the workspace. Review optional hooks again after moving it.
+
+[Backup and restore](docs/guide.md) · [Runtime](docs/runtime.md) · [Changelog](https://github.com/wulin-wulin/Continuo/blob/main/CHANGELOG.md)
+
+</details>
+
+<details>
+<summary>Install from source or a portable ZIP</summary>
+
+You'll need Python 3.11+. Extract the [source](https://github.com/wulin-wulin/Continuo/archive/refs/heads/main.zip) or a portable ZIP. From the folder containing `install.py`, run the following command with a new destination path.
 
 ```shell
-python -X utf8 -B install.py "../My guide" --name "Flashcards" --goal "Study offline"
+python -X utf8 -B install.py "../My project" --name "My project"
 ```
 
-Open the newly created folder in Codex. Substitute `python3` or `py -3` for `python` if needed. Summary and task features can also be tried on other platforms. We have only tested on Windows.
+Open the new folder in Codex. Use `python3` or `py -3` if needed. For optional Windows capture, read the [hook review guide](docs/hooks.md), make sure Codex can run `python` directly and add `--auto-memory` during creation. Summary mode and tasks have only been tested on Windows.
 
-</details>
-
-<details>
-<summary><strong>Project memory and privacy</strong></summary>
-
-The startup brief draws on core rules and relevant active notes. Archived items and original quotes can be retrieved on demand. Ask “Review expired notes and only list recommendations.” Deletion requires a preview and your explicit approval of the selected items.
-
-- **Summary mode is the default.** The workspace stores tasks, decisions, preferences, and evidence locally in plain text. Automatic capture of original messages is off.
-- **Optional Windows capture** saves selected exchanges. Select the capture checkbox in the EXE or ask the assistant to configure capture later. Hooks use the private runtime. For ZIP installs, pass `--auto-memory` during creation and make sure Codex can run `python` directly. Review `.codex/hooks.json` and the scripts, then approve the project hooks in the client. Windows protects pending input under the current user account. Selected exchanges are stored in plain text once paired. Prefix a prompt with `【不记】` to exclude a turn, or ask to pause automatic capture.
-- Material sent to the model follows your client’s data settings. Keep credentials out of prompts. **Share only clean installer files.** Workspaces, backups, and unreviewed logs may contain private material.
-
-</details>
-
-<details>
-<summary><strong>Upgrade and restore</strong></summary>
-
-Finish active writes and wait for pending conversations to complete. Keep a private copy of the entire workspace and back up external project files separately. The Windows upgrade screen selects backup by default and proposes a timestamped ZIP next to your workspace. Select **另存为** to use a different location. Use the EXE for future upgrades of workspaces with a bundled runtime.
-
-To keep using system Python with a ZIP-based workspace, run the following command in the new extracted ZIP folder.
+To upgrade a workspace that still uses external Python, run this from the new source directory. Choose a new backup filename outside the workspace.
 
 ```shell
-python -X utf8 -B install.py "../My guide" --upgrade --backup-to "../Guide-before-upgrade.zip"
+python -X utf8 -B install.py "../My project" --upgrade --backup-to "../before-upgrade.zip"
 ```
 
-The optional `--backup-to` argument requires a new ZIP filename in an existing directory outside the workspace. This plain-text backup covers the assistant’s records, configuration, and managed program files. It excludes the Python runtime. Back up your own files separately. The default upgrade keeps the current memory mode. To restore a trusted backup, extract it to a fresh empty directory. For a bundled workspace, choose **升级工作区** in the EXE to restore the runtime, refresh paths and verify the installation before opening that directory in Codex. Review project hooks again. Any cleanup request requires a fresh preview and confirmation after a restore.
-
 </details>
 
-<details>
-<summary><strong>Troubleshooting</strong></summary>
-
-| Symptom | What to check |
-| --- | --- |
-| Python missing | Use **检查工作区** in the EXE. ZIP users can check for 3.11 or later with `python --version` or `py -3 --version`, or upgrade using the EXE. |
-| Need hook review instructions again | Ask Codex to check this workspace’s hooks and explain how to review them. See [Review hooks](docs/hooks.md). |
-| Missing exchanges | Check the workspace in the EXE or follow the installed `README.md` to run `scripts/doctor.py`. Configured hooks, received events, and verified saved exchanges are separate checks. Send a harmless message starting with `【留档】` and look it up after the response finishes. |
-| Upgrade blocked | Wait for pending conversations to finish. Back up and review modified managed files before retrying. Keep locks, pending input, and the database intact. |
-
-</details>
-
-<details>
-<summary><strong>Build from source</strong></summary>
-
-Run these from the full source tree using Python 3.11+. The first command explicitly downloads and verifies the official Windows x64 package. For an offline build, [prepare the cache](docs/runtime.md) ahead of time and skip the first command.
-
-```shell
-python -X utf8 -B tools/fetch_runtime.py
-python -X utf8 -B -m unittest discover -s tests
-python -X utf8 -B tools/package.py --check
-python -X utf8 -B tools/package.py
-python -X utf8 -B tools/build_windows.py
-python -X utf8 -B tools/source_release.py
-```
-
-Building the Windows installer requires Windows. The portable ZIP uses an explicit file list and has a SHA-256 sidecar. See `CONTRIBUTING.md` and `CHANGELOG.md` in the source tree for the review checklist and version history. Confirm licensing and the scope of distribution before any public release.
-
-</details>
+[Development and builds](https://github.com/wulin-wulin/Continuo/blob/main/CONTRIBUTING.md) · [Report an issue](https://github.com/wulin-wulin/Continuo/issues)

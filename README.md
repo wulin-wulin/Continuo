@@ -1,134 +1,91 @@
-![Continuo](assets/continuo-banner.svg)
+<p align="center">
+  <img src="assets/continuo-banner.svg" alt="Continuo" width="500">
+</p>
 
-# 你的 Codex 长期项目助理
+<p align="center"><strong>在 Codex 里换个对话，接着做同一个项目。</strong></p>
 
-[**下载 Windows 版**](https://github.com/wulin-wulin/Continuo/releases/latest)　·　[English](README.en.md)　·　[工作区手册](docs/guide.md)
+<p align="center">
+  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>下载 Windows 版</strong></a>　·　<a href="README.en.md">English</a>　·　<a href="docs/guide.md">使用手册</a>
+</p>
 
-项目搁了两周。你打开一条新对话，像问漫威里的**贾维斯**那样，直接问 Codex 一句 **「上次那件事，后来怎么样了？」**
+最早做 Continuo，是想给手头的项目配个「贾维斯」。哪天我又冒出一个好主意，开条新对话就能问它一句：「这个咱们是不是聊过？当时为什么没做？」
 
-**Continuo 是一个基于 Codex 对话的个人助理。** 它长期跟进同一个项目，把做过的决定、当时的理由和没做完的事记在本地，供下一条对话接手。
+后来我想在别的项目里也用上这个助理，就把它从原来的项目里拆了出来。每个项目都有自己的本地工作区，里面放着 Codex 各条对话共用的笔记和任务表。
 
-> **对话示例 · 背单词 App 发布前**
->
-> **你**　背单词 App 连登录都没做，周五还能发吗？
->
-> **Continuo**　登录排在第二版。上次你定的是「坐地铁没网也能背词」，所以首版先把离线体验做好。
->
-> 我核对了 `测试记录.md`，断网背词已经测过了。**还有一项没验收。** 关掉 App，在没网的情况下重新打开，刚才的学习进度还在吗？今天先测这一项，再决定周五发不发。
+## 用 Continuo 维护 Continuo
 
-## Continuo 的优势
+我拿这个仓库里的一次改动做了个实验。我们在 [0.5.1 里删掉了新手教程](https://github.com/wulin-wulin/Continuo/commit/9cfd24f9d3645af725776369c883baa638e04e29)。换条对话，Codex 还能说出当时的理由吗？
 
-### 相比单个长会话
+![两次对话的演示。第一次记下取消教程的原因和升级待办。新对话查到教程打断了用户的思路，还要核对升级能否保留旧进度。](assets/handoff.zh.svg)
 
-- **换会话，省掉重讲背景的时间。** 新会话先读一份[项目简报](docs/memory.md)，接着当前目标和待办往下做。旧方案和讨论细节留到需要时再查。
-- **找回当初的理由，少走一次回头路。** 问一句「当时为什么推迟登录？」就能按需查到已记录的决定和来源。方案改过，也能追溯哪次决定取代了旧方案。
-
-### 相比只在同一个 Codex 项目里开多条对话
-
-- **不同会话可以分工接力。** 一个会话改代码，另一个会话验收。[任务交接](docs/tasks.md)时能看到谁在跟进、该查哪些文件、还差哪一步。两边同时更新同一条任务，过期的更新会被拦下。
-- **分清「做过了」和「验证过了」。** 「代码写完了」和「断网重启后进度还在」是两件事。Continuo 把验收依据和待验证项记在任务里，你不用翻遍聊天记录来确认。
-
-每个工作区专注一个项目。你负责开启会话、安排分工，Continuo 让它们共享项目记忆和任务记录。任务版本检查只保护任务记录，文件编辑仍需协调。
-
-## 用两条对话试一次
-
-1. [下载最新版安装器](https://github.com/wulin-wulin/Continuo/releases/latest)，选择「新建工作区」，指定新目录或空目录。默认勾选「创建完成后在 Codex 中打开项目」。
-2. **在第一条对话里定下范围。** 你可以直接复制下面这段话。
-
-   > 我在做一个背单词 App。第一版要让人坐地铁时没网也能背词，登录和同步留到第二版。记下这个决定和理由，把「断网重启后检查学习进度」列为待验收。
-
-3. **在同一工作区另开一条对话。** 不用粘贴刚才的聊天记录。
-
-   > 为什么这版还没做登录？我今天最该先验证什么？
-
-看新会话能否说出首版的取舍，并把还没测过的事列为待验收。这个体验用默认摘要模式就够了，无需配置 Hooks。
-
-## 安装与维护
-
-Windows 10/11 x64 · .NET Framework 4.8 · 已安装 Codex。安装器内置 Python，无需另配模型 API。当前版本 **0.5.2**。
+演示用的是一个新工作区，只存了一条决定和一项待办。第二条对话没有看到第一条的聊天记录。图中文字经过精简。
 
 <details>
-<summary><strong>Windows 安装、自动打开与可选的对话留档</strong></summary>
+<summary>看第二次对话查到了什么（终端回放）</summary>
 
-适用于 Windows 10/11 x64 和 .NET Framework 4.8。安装器可离线工作，为每个项目单独放置一份 CPython 3.14.11。新建、升级、检查以及后续的工作区命令都无需系统 Python，不更改全局配置或 `PATH`。详见[内置环境说明](docs/runtime.md)。
+新对话先从简报里找到决定 `D1` 和任务 `T1`，再查摘要和任务历史。下面是这两次查询和数据核对的实际输出。
 
-1. 启动安装器，选「新建工作区」。填入项目名称，在本机磁盘上选择新目录或空目录。请避开重定向路径和已有的助理工作区。原始项目文件可以留在原处。
-2. 默认勾选「创建完成后在 Codex 中打开项目」。点击「创建工作区」，校验通过后，安装器会尝试用 Codex 桌面端打开新目录。想稍后打开可取消勾选。
-3. 确认 Codex 打开的是新项目，在对话里说出目标和第一步。
+![终端回放。D1 说明移除教程的原因，T1 要求核对旧进度文件，最后的检查显示一条摘要、零则原文。](assets/desk-replay.svg)
 
-如果项目没有打开，点击完成页的「在 Codex 中打开」重试，或复制路径，在 Codex 中手动添加含 `PROJECT.md` 的目录。
+示例停在交接那一刻。至于旧进度，[升级与恢复测试](https://github.com/wulin-wulin/Continuo/blob/main/tests/test_upgrade_safety.py)会在模拟的旧工作区写入一条进度，升级后比对文件，再从备份恢复，读回原来的进度。
 
-默认使用摘要模式。**仅当你勾选「配置关键对话留档」时**，才需要在 Codex 桌面端打开「设置 → Hooks（钩子）」。核对本项目的命令，只信任你认可的内容，然后在同一工作区新开对话。配置正常但尚未收到事件时，首次答复末尾会附一次[审阅提示](docs/hooks.md)。
+</details>
 
-已有项目可选「升级工作区」或「检查工作区」，指向包含 `.project-assistant.json` 的目录。检查只读取状态。用 EXE 升级旧工作区时会一并加入本地 Python。此后直接在 Codex 打开该工作区即可。
+每次开新对话，Codex 先读一份简报。想知道某个决定后来改过几次，可以再查[当时的记录和依据](docs/memory.md)。
+
+你也可以让一条对话写代码，另开一条负责复查。[任务表](docs/tasks.md)里可以写清改了哪些文件、跑过哪些测试、还差哪一步。交接后，旧版本无法覆盖新的任务记录。多人同时改文件时仍要分好工。
+
+## 在 Windows 上开始
+
+需要 Windows 10/11 x64、.NET Framework 4.8 和 Codex。安装器自带 Python，无需另外申请模型 API 密钥。
+
+1. 从[最新发布页](https://github.com/wulin-wulin/Continuo/releases/latest)下载并运行 `Continuo-Setup-0.5.2.exe`，选择「新建工作区」。
+2. 选一个新的或空的本地目录。原来的项目文件可以留在原处。创建成功后，安装器默认会请求 Codex 打开这个目录。
+3. 在 Codex 里告诉助理你在做什么、资料放在哪儿。下次想接着做，在同一工作区开新对话就行。
+
+如果 Codex 没有打开，点完成页的「在 Codex 中打开」重试，或手动添加包含 `PROJECT.md` 的目录。
+
+**默认只记摘要，演示用的就是这个设置。** 项目笔记和任务以明文保存在本机。请把工作区和备份留给自己。发给模型的内容受 Codex 客户端的数据设置约束。
+
+<details>
+<summary>可选功能 · 保存选中的问答原文</summary>
+
+Windows 用户可以在创建时勾选「配置关键对话留档」，也可以以后再请助理配置。配对前的输入由 Windows 当前用户的数据保护服务临时保护，选中的问答以明文保存在工作区。
+
+在 Codex 的「设置 → Hooks」中[审阅四条项目命令](docs/hooks.md)，只启用自己信任的命令，再在同一目录新开对话。输入开头加 `【不记】` 可排除本轮，也可以暂停自动留档。
+
+[记忆管理](docs/memory.md)介绍了如何更正、归档和清理记录。永久删除前，助理会列出具体条目，等你明确确认。
 
 </details>
 
 <details>
-<summary><strong>ZIP 与命令行</strong></summary>
+<summary>升级、检查和恢复备份</summary>
 
-`Project-Assistant-0.5.2.zip` 适用于已有 Python 3.11+ 的用户，不含 Python。解压后在 Codex 打开包含 `install.py` 的 `Project-Assistant` 文件夹，说“带我建一个项目助理”。确认位置后，助理可以运行安装命令。也可以在该文件夹的终端直接执行下面的命令。
+先结束正在写入的会话，等待问答配对完成。用 EXE 选择「升级工作区」或「检查工作区」，指向包含 `.project-assistant.json` 的目录。升级保留项目资料和原有的留档选择。内置版继续用 EXE 升级。
+
+建议保留默认勾选的备份。备份 ZIP 是明文，包含助理管理的资料和程序文件。自己的作品和外部资料请另行备份。恢复时，把可信备份解压到**新的空目录**，再用 EXE 执行「升级工作区」补齐 Python 并核验。移动目录后需要重新审阅可选的 Hooks。
+
+[备份与恢复说明](docs/guide.md) · [运行环境](docs/runtime.md) · [版本记录](https://github.com/wulin-wulin/Continuo/blob/main/CHANGELOG.md)
+
+</details>
+
+<details>
+<summary>从源码或便携包安装</summary>
+
+需要 Python 3.11+。下载[源码](https://github.com/wulin-wulin/Continuo/archive/refs/heads/main.zip)或使用已有的便携包。解压后，在包含 `install.py` 的目录运行以下命令，把示例路径换成自己的新目录。
 
 ```shell
-python -X utf8 -B install.py "../我的项目助理" --name "背单词 App" --goal "支持离线背词"
+python -X utf8 -B install.py "../我的项目" --name "我的项目"
 ```
 
-随后在 Codex 打开新建的工作区。若本机使用 `python3` 或 `py -3`，可替换命令开头的 `python`。其他平台可尝试 ZIP 的摘要与任务功能，尚未做跨平台实机验收。
+然后在 Codex 中打开新目录。按本机环境可用 `python3` 或 `py -3`。Windows 便携版如需原文留档，先阅读[审阅说明](docs/hooks.md)，确保 Codex 能直接运行 `python`，再在创建时加 `--auto-memory`。其他平台的摘要和任务功能尚未经过实机验收。
 
-</details>
-
-<details>
-<summary><strong>记忆管理与隐私</strong></summary>
-
-启动简报优先读取核心规则与当前任务相关的记忆。归档、待清理项和原话按需查询。你可以说“检查一下过期的资料，只列建议”。永久删除前，助理应先预览清单并取得你对具体条目的明确同意。
-
-- **默认用摘要。** 任务、决定、偏好、资料来源与记忆保存在工作区。整理后的记录为本地明文，默认不自动捕获问答原文。
-- **可选 Windows 自动留档。** 仅在你同意时配置。可在安装器中勾选关键对话留档，也可稍后请助理配置。EXE 版 Hooks 使用工作区内置的 Python。ZIP 用户可在新建命令中加入 `--auto-memory`，此时 Codex 所在环境需能直接运行 `python`。先审阅 `.codex/hooks.json` 和脚本，再在客户端启用。配对前输入由 Windows 当前用户的数据保护服务临时保护，入选的问答以明文保存。可说“这轮不要记录”或“暂停自动记忆”。
-- 进入模型上下文的资料受客户端数据设置约束。避免输入凭据。**只分享干净的安装器或发行 ZIP**，不要分享工作区、备份或未经检查的日志。
-
-</details>
-
-<details>
-<summary><strong>升级、备份与恢复</strong></summary>
-
-结束正在写入的会话，等待对话配对完成。建议先把整个工作区复制到私人位置，另行备份外部项目文件。Windows 安装器的升级界面默认勾选「升级前备份助理数据」，在工作区旁生成带时间的 ZIP 文件，点「另存为」可改位置。内置版以后仍用 EXE 升级。
-
-仅在继续使用 ZIP 和系统 Python 时，才需在新包目录运行以下命令。
+继续使用外部 Python 的工作区可在新版源码目录中升级。备份路径应位于工作区之外，指向尚不存在的 ZIP 文件。
 
 ```shell
-python -X utf8 -B install.py "../我的项目助理" --upgrade --backup-to "../升级前备份.zip"
+python -X utf8 -B install.py "../我的项目" --upgrade --backup-to "../升级前备份.zip"
 ```
 
-`--backup-to` 可省略。指定时请在工作区外已有的目录下选择全新的 ZIP 文件名。这个明文备份只覆盖助理管理的资料，未包含内置 Python，项目成果需另行保护。恢复内置版时将可信备份解压到新空目录，再用 EXE 的「升级工作区」补齐运行环境并核验。升级保留目标、偏好、任务、记忆与自动留档选择。迁移路径后重新审阅 Hooks。详见[工作区手册](docs/guide.md)。
-
 </details>
 
-<details>
-<summary><strong>常见问题</strong></summary>
-
-| 现象 | 先做什么 |
-| --- | --- |
-| 找不到 Python | 内置版请用 EXE 的「检查工作区」。ZIP 用户先检查 `python --version` 或 `py -3 --version` 是否达到 3.11，也可直接用 EXE 升级到内置版。 |
-| 想重新查看 Hooks 操作步骤 | 打开[审阅说明](docs/hooks.md)，或在 Codex 说“检查本项目的 Hooks，告诉我怎么审阅”。 |
-| 配置 Hooks 后找不到原话 | 用安装器检查，或按工作区里的 `README.md` 运行 `scripts/doctor.py`。已配置、收到事件、已核实入库是三个不同状态。按[审阅说明](docs/hooks.md)核对一次实际问答。 |
-| 升级被阻止 | 先等待当前对话完成。若受管文件有本地修改，先备份并核对差异，勿删除锁、暂存或数据库强行重试。 |
-
-</details>
-
-<details>
-<summary><strong>从源码构建</strong></summary>
-
-开发者需有 Python 3.11+。在完整源码根目录运行以下命令。Windows x64 构建前，首条命令显式下载并核验 Python 嵌入包。离线构建可[提前准备缓存](docs/runtime.md)，然后跳过首条命令。
-
-```shell
-python -X utf8 -B tools/fetch_runtime.py
-python -X utf8 -B -m unittest discover -s tests
-python -X utf8 -B tools/package.py --check
-python -X utf8 -B tools/package.py
-python -X utf8 -B tools/build_windows.py
-python -X utf8 -B tools/source_release.py
-```
-
-构建 Windows 安装器需在 Windows 上运行。ZIP 按固定清单生成，附有 SHA-256 校验文件。源码中的 `CONTRIBUTING.md` 说明测试和发布前检查，`CHANGELOG.md` 记录版本变化。公开分发前需确认许可和公开范围。
-
-</details>
+[开发与构建](https://github.com/wulin-wulin/Continuo/blob/main/CONTRIBUTING.md) · [反馈问题](https://github.com/wulin-wulin/Continuo/issues)

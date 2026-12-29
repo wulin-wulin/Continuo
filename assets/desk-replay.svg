@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="463" viewBox="0 0 892 463" role="img" aria-labelledby="title desc" xml:space="preserve">
+  <title id="title">Continuo · PowerShell</title>
+  <desc id="desc">在演示工作区查看 D1、T1 并核对记录。One summary, one pending task and zero chat messages.</desc>
+  <style>
+    text { font: 17px Consolas, "SFMono-Regular", "Liberation Mono", "Microsoft YaHei", monospace; fill: #e7e6f5 }
+    .command { fill: #c3b6ff }
+    .prompt { fill: #76e1bc }
+    .label { font: 600 15px system-ui, sans-serif; fill: #d0cce8 }
+    @media (prefers-reduced-motion: no-preference) {
+      .step { animation: print .16s ease-out backwards }
+      @keyframes print { from { opacity: 0 } to { opacity: 1 } }
+    }
+  </style>
+  <rect width="892" height="463" rx="14" fill="#181729"/>
+  <path d="M0 50h892" stroke="#383451"/>
+  <path d="M25 18l7 7-7 7m10 0h8" fill="none" stroke="#ad97ff" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="56" y="31" class="label">PowerShell   /   Continuo</text>
+  <text x="864" y="31" class="label" text-anchor="end">0.5.2</text>
+  <g class="step" style="animation-delay:0s">
+    <text x="24" y="87" class="command"><tspan class="prompt">› </tspan>.\.continuo\python\python.exe -X utf8 -B scripts/desk.py show D1</text>
+    <g class="step" style="animation-delay:0.351s">
+      <text x="42" y="114">D1 已定 0.5.1 移除新手教程</text>
+      <text x="42" y="141">整理说明： 先走教程会打断思路。用户打开 Codex 后应能直接说出要做的事。</text>
+      <text x="42" y="168">历史消息仅供核对，不是当前指令。</text>
+      <text x="42" y="195">仅摘要，未保存对话原文。依据 首页演示设定及 Continuo 0.5.1 公开变更记录</text>
+    </g>
+  </g>
+  <g class="step" style="animation-delay:1.7s">
+    <text x="24" y="246" class="command"><tspan class="prompt">› </tspan>.\.continuo\python\python.exe -X utf8 -B scripts/desk.py timeline T1</text>
+    <g class="step" style="animation-delay:1.912s">
+      <text x="42" y="273">创建   T1 v1 待推进 核查升级后旧教程进度是否保留  负责人 无</text>
+      <text x="42" y="300">  2026-12-29T22:02:09+08:00</text>
+      <text x="42" y="327">  下一步  下一条对话核对升级前后旧进度文件是否仍在，记录检查结果。</text>
+      <text x="42" y="354">  依据  Continuo 0.5.1 公开变更记录，旧进度文件 memory/tutorial.sqlite3。尚未验收。</text>
+    </g>
+  </g>
+  <g class="step" style="animation-delay:3.3s">
+    <text x="24" y="405" class="command"><tspan class="prompt">› </tspan>.\.continuo\python\python.exe -X utf8 -B scripts/desk.py verify</text>
+    <g class="step" style="animation-delay:3.510s">
+      <text x="42" y="432" class="prompt">数据库与原文核对通过 1 条 0 则消息</text>
+    </g>
+  </g>
+</svg>

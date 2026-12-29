@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -35,6 +36,12 @@ class PackageTests(unittest.TestCase):
         archive, _ = release.build(self.root)
         dest = self.root.parent / "解压 目录"
         with zipfile.ZipFile(archive) as zipped:
+            for page in ("README.md", "README.en.md"):
+                markdown = zipped.read("Project-Assistant/" + page).decode("utf-8")
+                images = re.findall(r'(?:src="|!\[[^\]]*\]\()(assets/[^")]+)', markdown)
+                self.assertIn("assets/desk-replay.svg", images)
+                for image in images:
+                    self.assertIn("Project-Assistant/" + image, zipped.namelist())
             zipped.extractall(dest)
         root = dest / "Project-Assistant"
         self.assertTrue((root / "AGENTS.md").is_file())
@@ -101,7 +108,7 @@ class PackageTests(unittest.TestCase):
         )
         with zipfile.ZipFile(archive) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.infolist()), 28)
+            self.assertEqual(len(z.infolist()), 31)
             for name in release.FILES:
                 content = z.read(f"Project-Assistant/{name}")
                 self.assertEqual(content, (self.root / name).read_bytes())
