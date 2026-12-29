@@ -1,44 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="192" viewBox="0 0 220 192" role="img">
-  <title>Service monitoring and shift report</title>
-  <defs>
-    <linearGradient id="ink" x2=".72" y2="1">
-      <stop stop-color="#534b97"/><stop offset="1" stop-color="#26204f"/>
-    </linearGradient>
-    <linearGradient id="violet" x2=".6" y2="1">
-      <stop stop-color="#ab9bff"/><stop offset=".42" stop-color="#8a75fc"/><stop offset="1" stop-color="#5b46de"/>
-    </linearGradient>
-    <linearGradient id="accent" x2=".86" y2="1">
-      <stop stop-color="#a1f5dc"/><stop offset=".55" stop-color="#39d2b5"/><stop offset="1" stop-color="#159e9e"/>
-    </linearGradient>
-    <linearGradient id="paper" x2=".3" y2="1">
-      <stop stop-color="#fff"/><stop offset="1" stop-color="#e6e2ff"/>
-    </linearGradient>
-    <radialGradient id="mist">
-      <stop stop-color="#9b84ff" stop-opacity=".4"/><stop offset="1" stop-color="#a392ff" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#30245d" flood-opacity=".2"/>
-    </filter>
-  </defs>
-  <ellipse cx="108" cy="105" rx="108" ry="87" fill="url(#mist)"/>
-  <ellipse cx="109" cy="103" rx="105" ry="46" transform="rotate(-29 109 103)" fill="none" stroke="#aa9ded" stroke-width="1.5" opacity=".6"/>
-  <path d="M35 37Q37 49 47 50Q37 51 35 63Q33 51 23 50Q33 49 35 37Z" fill="#9887fc"/>
-  <path d="M182 20Q183 28 190 29Q183 30 182 38Q181 30 174 29Q181 28 182 20Z" fill="#39d2b5"/>
-  <circle cx="26" cy="126" r="3" fill="#39d2b5"/>
-  <circle cx="203" cy="80" r="3" fill="#a595f4"/>
-  <g transform="rotate(-7 105 98)" filter="url(#lift)">
-    <rect x="49" y="45" width="125" height="99" rx="16" fill="#4d3fc2"/>
-    <rect x="49" y="38" width="125" height="100" rx="16" fill="url(#violet)"/>
-    <rect x="55" y="44" width="113" height="87" rx="11" fill="url(#ink)"/>
-    <g fill="#c6bfff"><circle cx="67" cy="56" r="2.5"/><circle cx="76" cy="56" r="2.5"/><circle cx="85" cy="56" r="2.5"/></g>
-    <path d="M64 66h95M64 83h95M64 100h95M64 117h95M82 66v51M103 66v51M124 66v51M145 66v51" stroke="#b9abff" opacity=".19"/>
-    <path d="M64 102h16l7-14 9 26 12-42 10 30 8-11 6 6h23" stroke="#8bf5dd" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </g>
-  <g transform="rotate(6 149 136)" filter="url(#lift)">
-    <rect x="107" y="109" width="84" height="54" rx="11" fill="#a89ceb"/>
-    <rect x="107" y="105" width="84" height="24" rx="8" fill="url(#paper)"/>
-    <rect x="107" y="134" width="84" height="24" rx="8" fill="url(#paper)"/>
-    <path d="M119 117h28m-28 29h28" stroke="#6454c2" stroke-width="4" stroke-linecap="round"/>
-    <g fill="url(#accent)"><circle cx="178" cy="117" r="5"/><circle cx="178" cy="146" r="5"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="192" viewBox="0 0 220 192" role="img" aria-labelledby="title desc">
+  <title id="title">A recurring alert</title>
+  <desc id="desc">The same pair of peaks stands out in an earlier incident and the latest monitoring trace.</desc>
+  <style>
+    svg{--ink:#4c5267;--rule:#bdc5d6;--key:#5d43d9;--tint:#e9e4ff;--paper:#fff}
+    @media (prefers-color-scheme:dark){
+      svg{--ink:#c6ccdb;--rule:#515c72;--key:#c9bcff;--tint:#342c59;--paper:#0d1117}
+    }
+    @media (max-width:115px){
+      .signal{stroke-width:3.5}
+      .guides{stroke-width:2.4}
+      .scale{display:none}
+    }
+  </style>
+
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="var(--rule)" stroke-width="1.3" class="guides">
+      <path d="M21 83H205M21 150H205"/>
+      <path class="scale" d="M21 83v5m23-5v3m23-3v5m23-5v3m23-3v5m23-5v3m23-3v5m23-5v3m23-3v5
+                            M21 150v5m23-5v3m23-3v5m23-5v3m23-3v5m23-5v3m23-3v5m23-5v3m23-3v5"/>
+      <path stroke="var(--key)" stroke-dasharray="2 4" d="M124 36v67"/>
+    </g>
+
+    <g class="signal" stroke-width="2.4">
+      <path stroke="var(--ink)" d="M21 74C30 74 30 67 37 67S44 76 52 76 61 57 68 57 75 72 82 72C86 72 90 71 93 69
+        M147 69C154 69 156 62 162 62S170 76 177 76 184 69 191 69 198 72 205 72"/>
+      <path fill="var(--tint)" stroke="var(--key)" d="M93 69C99 65 99 52 105 52S111 61 114 61 119 36 124 36 129 54 134 57 140 69 147 69"/>
+      <path stroke="var(--ink)" d="M21 138C29 138 32 144 39 144S47 132 53 132 61 140 67 140 74 135 79 135 87 140 93 136
+        M147 136C155 136 157 143 163 143S174 125 182 125 190 140 198 140Q202 140 205 137"/>
+      <path fill="var(--tint)" stroke="var(--key)" d="M93 136C99 132 99 119 105 119S111 128 114 128 119 103 124 103 129 121 134 124 140 136 147 136"/>
+      <circle cx="124" cy="36" r="5" fill="var(--paper)" stroke="var(--key)"/>
+      <circle cx="124" cy="103" r="5.6" fill="var(--key)"/>
+    </g>
   </g>
 </svg>
