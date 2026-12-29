@@ -2,30 +2,30 @@
   <img src="assets/continuo-banner.svg" alt="Continuo" width="500">
 </p>
 
-<p align="center"><strong>A Codex assistant for long-running projects</strong></p>
+<p align="center"><strong>Start a new Codex chat and pick up where you left off.</strong></p>
 
 <p align="center">
   <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">简体中文</a> · <a href="docs/guide.md">User guide (Chinese)</a>
 </p>
 
-**Continuo lets Codex chats share project notes and track work across conversations.**
+**Continuo is a local project assistant for Codex.** Each project gets a separate workspace where chats share notes and a task list.
 
-Project files show the latest plan. The reasons behind it and the checks still due are often scattered across the conversations that led to it.
+Come back after two weeks and ask, “Where did we leave off?” Or open a fresh chat to review a change without first digging through old conversations for the reasoning, test results and open questions.
 
-Continuo keeps those records in a separate local workspace for each project. A new Codex chat can pick up where you left off or take over a task from another chat.
+**Fictional examples** · [Why cap registration at 100?](#event-planning) · [The retry test passed. Is the fix ready to merge?](#software-maintenance)
 
 ## Features
 
-| Feature | How it works in Codex |
+| Feature | When to use it |
 | --- | --- |
-| [Project brief](docs/guide.md) | Each chat starts with project goals, open tasks and relevant decisions. No need to assemble a recap by hand. |
-| [Decision history](docs/memory.md) | Look up a decision by topic, see its rationale and source, and trace earlier versions when plans change. |
-| [Task handoffs](docs/tasks.md) | Record the owner, next step and evidence for review. A stale update can't overwrite a task after handoff. |
-| [Memory controls](docs/memory.md) | Keep standing requirements in view and archive past work. Preview records and confirm the ones to delete. |
+| [Project brief](docs/guide.md) | Resume work with the goals, open tasks and decisions relevant to the new chat. |
+| [Decision history](docs/memory.md) | Look up earlier decisions by topic, see what changed and check the original reasoning. |
+| [Task handoffs](docs/tasks.md) | Have one chat implement a change and another review it. Both can look up the files, test results and outstanding checks. |
+| [Memory controls](docs/memory.md) | Keep standing requirements in the brief and older notes in a searchable archive. Preview and confirm deletions. |
 
-## Example · Weekend screening
+## Event planning
 
-In this fictional project, a team plans seating for a film screening in one chat. Before registration opens, a new chat checks the number of public seats and identifies what still needs testing.
+Registration for a **weekend screening** is about to open. The venue seats 120, but the form allows only 100 signups. Should you change the limit?
 
 ![Fictional example. A venue seats 120, with 12 seats for guests and 8 for staff. A new chat confirms the 100 public seats and flags the waitlist test for the 101st signup.](assets/handoff.en.svg)
 
@@ -38,13 +38,34 @@ The example uses the default summary mode. The workspace holds one decision abou
 
 </details>
 
+## Software maintenance
+
+An **order service** sometimes creates duplicate orders when clients retry after a timeout. The fix is in place and the retry test passes. You open another chat to review the change before merging.
+
+![A fictional order service adds a unique constraint in orders.py. The reviewing chat confirms the sequential retry test passed and identifies concurrent requests as a remaining test case.](assets/review.en.svg)
+
+<details>
+<summary>How did the reviewer spot the missing test?</summary>
+
+Task `T1` points to `orders.py` and `tests/test_orders.py`. The existing `test_serial_retry` waits for the first order to finish before trying again. The reviewer reran it. Both calls returned order ID `1`, and the database held one row.
+
+What if the requests arrive at the same time? The handoff leaves that case open. The next test should use two connections to submit the same `shop_id` and `request_id` concurrently, then check for matching order IDs and a single database row.
+
+Once `order-dev` hands the task to `reviewer`, a stale update can't overwrite the new review record. Version checks protect the task record. You still need to coordinate edits to the source files.
+
+</details>
+
 ## Get started on Windows
 
 You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer includes Python. You don't need a separate model API key. The installer and detailed guides are in Chinese.
 
 1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.2.exe`. Choose **新建工作区** (new workspace).
 2. Pick a new or empty local folder. Your project files can stay where they are. By default, the installer asks Codex to open the new folder after setup.
-3. Tell Codex what you're working on and where the files are. Next time, open a new chat in the same workspace.
+3. Tell Codex what you're working on and where the files are. Once you've settled on a plan, ask it to record the decision, why you made it and what still needs testing.
+
+Open a new chat in the same workspace and try this without pasting the earlier conversation.
+
+> Why did we choose that approach? What still needs checking? Show me the records you're relying on.
 
 If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
 

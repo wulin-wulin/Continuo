@@ -29,6 +29,8 @@ FILES = (
     "assets/continuo-banner.svg",
     "assets/handoff.zh.svg",
     "assets/handoff.en.svg",
+    "assets/review.zh.svg",
+    "assets/review.en.svg",
     "assets/desk-replay.svg",
     "install.py",
     "docs/guide.md",

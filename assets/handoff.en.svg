@@ -35,8 +35,8 @@
   <path d="M82 140H666" stroke="#dcd6f3"/>
   <circle cx="44" cy="174" r="18" fill="url(#ink)"/>
   <path d="M35 168q0-2 3-2h12q3 0 3 2v8q0 2-3 2h-8l-5 4v-4q-2 0-2-2z" fill="white"/>
-  <text class="label" x="82" y="180">NEW CHAT · LAUNCH REVIEW</text>
-  <text class="question" x="82" y="220">How many can sign up? What’s left to test?</text>
+  <text class="label" x="82" y="180">NEW CHAT · BEFORE REGISTRATION</text>
+  <text class="question" x="82" y="220">Is the 100-seat limit right? What’s left to check?</text>
   <g class="answer">
     <rect x="82" y="246" width="60" height="28" rx="7" fill="#d7f4ea"/>
     <text x="112" y="266" class="key decision">Seats</text>

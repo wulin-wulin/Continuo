@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="410" viewBox="0 0 700 350" role="img" aria-labelledby="title desc" xml:space="preserve">
+  <title id="title">Order service · From implementation to review</title>
+  <desc id="desc">Sequential retries passed. Concurrent requests still need testing.</desc>
+  <style>
+    text { font: 20px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #e9e8fb }
+    .meta { font-size: 17px; font-weight: 600; fill: #c8c2ed }
+    .code { font: 19px Consolas, "SFMono-Regular", "Liberation Mono", monospace }
+    .question { font-weight: 650; font-size: 23px; fill: #fff }
+    .pass { fill: #71e6c0 }
+    .pending { fill: #ffcd89 }
+    .accent { fill: #b7a6ff }
+    @media (prefers-reduced-motion: no-preference) {
+      .arrow { animation: send 1s ease-in-out }
+      @keyframes send { from { transform: translateX(-7px); opacity: .5 } }
+    }
+  </style>
+  <rect width="700" height="350" rx="18" fill="#1c1b30"/>
+  <g fill="none" stroke="#b7a6ff" stroke-width="2.2">
+    <circle cx="36" cy="25" r="4"/><circle cx="36" cy="45" r="4"/><circle cx="51" cy="25" r="4"/>
+    <path d="M36 29v12m15-12q0 8-8 8h-7"/>
+  </g>
+  <text class="code" x="71" y="42">order-dev</text>
+  <path class="arrow" d="M184 35h27m-7-7 7 7-7 7" fill="none" stroke="#b7a6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+  <text class="code" x="228" y="42">reviewer</text>
+  <text class="meta" x="664" y="41" text-anchor="end">Task handoff   ·   T1   v3</text>
+  <rect x="30" y="65" width="640" height="94" fill="#121222" rx="10"/>
+  <text x="48" y="101" class="code"><tspan class="accent">orders.py</tspan><tspan x="167" fill="#77728e">│</tspan><tspan x="190">UNIQUE (shop_id, request_id)</tspan></text>
+  <text x="48" y="136" class="code"><tspan class="pass">PASS</tspan><tspan x="167" fill="#77728e">│</tspan><tspan x="190">tests/test_orders.py · test_serial_retry</tspan></text>
+  <text x="32" y="204" class="question">Is the duplicate order fix ready to merge?</text>
+  <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="44" cy="246" r="10" stroke="#71e6c0"/>
+    <path d="m39 246 4 4 6-8" stroke="#71e6c0"/>
+    <circle cx="44" cy="291" r="10" stroke="#ffcd89"/>
+    <path d="M44 285v6l4 3" stroke="#ffcd89"/>
+  </g>
+  <text x="68" y="253">Sequential retry passed. Both calls returned the same ID.</text>
+  <text x="68" y="298" class="pending">Test simultaneous retries before merging.</text>
+  <text x="68" y="328">Do both calls return the same ID and create just one row?</text>
+</svg>

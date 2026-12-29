@@ -35,12 +35,12 @@
   <path d="M82 140H666" stroke="#dcd6f3"/>
   <circle cx="44" cy="174" r="18" fill="url(#ink)"/>
   <path d="M35 168q0-2 3-2h12q3 0 3 2v8q0 2-3 2h-8l-5 4v-4q-2 0-2-2z" fill="white"/>
-  <text class="label" x="82" y="180">新对话 · 上线检查</text>
-  <text class="question" x="82" y="220">报名名额是怎么算的？上线前还要测什么？</text>
+  <text class="label" x="82" y="180">新对话 · 开放报名前</text>
+  <text class="question" x="82" y="220">报名表上限填 100 人，对吗？还要查什么？</text>
   <g class="answer">
     <rect x="82" y="246" width="60" height="28" rx="7" fill="#d7f4ea"/>
     <text x="112" y="266" class="key decision">名额</text>
-    <text x="154" y="267">120 − 12 − 8 = 100，共开放 100 个观众名额。</text>
+    <text x="154" y="267">不用改。120 席里预留了 12 + 8 席，正好剩 100 席。</text>
   </g>
   <g class="answer check">
     <rect x="82" y="291" width="60" height="28" rx="7" fill="#ffebcd"/>
