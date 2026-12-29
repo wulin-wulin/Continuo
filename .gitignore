@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+dist/
+workspaces/
+memory/
+**/pending/
+*.sqlite*
+.env*
+/.codex/
+/.agents/
+/PROFILE.md
+/PROJECT.md
+/NOW.md
+*.log
+*.zip
+*.sha256
+.project-assistant.json
+.validation/
+/.setup-invited
+# Local design studies, screenshots and independent build artifacts
+/design/
+*.exe
+*.pdb
+*.pfx
+*.pem

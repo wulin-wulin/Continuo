@@ -1,0 +1,233 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="White" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+      TextElement.FontFamily="Segoe UI, Microsoft YaHei UI" TextElement.FontSize="14"
+      TextElement.Foreground="#221F3B" SnapsToDevicePixels="True">
+  <Grid.Resources>
+    <SolidColorBrush x:Key="Accent" Color="#5F4BCD"/>
+    <SolidColorBrush x:Key="Secondary" Color="#625F78"/>
+    <Style TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="LineHeight" Value="21"/>
+    </Style>
+    <Style x:Key="Field" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Margin" Value="0,19,0,8"/>
+      <Setter Property="FontWeight" Value="DemiBold"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#272342"/>
+      <Setter Property="SelectionBrush" Value="#9384F2"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#D7D6E2"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="7"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            HorizontalScrollBarVisibility="Hidden"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="#7460DB"/>
+                <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.58"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#3E3863"/>
+      <Setter Property="Background" Value="#FAFAFD"/>
+      <Setter Property="BorderBrush" Value="#DCD9EC"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="18,5"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="8" Padding="{TemplateBinding Padding}"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.83"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#8871FC"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.65"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.48"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Navigation" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="MinHeight" Value="48"/>
+      <Setter Property="Margin" Value="0,0,0,7"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#EEECFA"/></Trigger>
+        <Trigger Property="Tag" Value="active">
+          <Setter Property="Background" Value="#E7E3FC"/>
+          <Setter Property="Foreground" Value="#4E3AC0"/>
+          <Setter Property="FontWeight" Value="DemiBold"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="LineIcon" TargetType="Path">
+      <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+      <Setter Property="StrokeThickness" Value="1.7"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="Width" Value="24"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Margin" Value="0,0,12,0"/>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FontWeight" Value="DemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <DockPanel>
+              <Border x:Name="Tick" Width="18" Height="18" CornerRadius="4" BorderThickness="1"
+                      BorderBrush="#A09BB9" Margin="0,0,10,0" Background="White">
+                <Path x:Name="Yes" Stroke="White" StrokeThickness="2" StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M3 8 L7 12 13 5" Visibility="Hidden"/>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </DockPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Tick" Property="Background" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Tick" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Yes" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tick" Property="BorderBrush" Value="#362798"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Grid.Resources>
+  <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="232"/>
+    <ColumnDefinition Width="*"/>
+  </Grid.ColumnDefinitions>
+  <Border Background="#F6F5FC" BorderBrush="#E9E7F3" BorderThickness="0,0,1,0">
+    <Grid Margin="21,32,21,24">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Image Name="Brand" Width="161" Height="35" Margin="9,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"
+             HorizontalAlignment="Left" AutomationProperties.Name="Continuo"/>
+      <StackPanel Name="Nav" Grid.Row="1" Margin="0,52,0,0">
+        <Button Name="CreateTab" Style="{StaticResource Navigation}" AutomationProperties.Name="新建工作区">
+          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource LineIcon}" Data="M3 7 Q3 5 5 5 H10 L12 8 H19 Q21 8 21 10 V18 Q21 20 19 20 H5 Q3 20 3 18Z M9 14H15 M12 11V17"/><TextBlock Text="新建工作区"/></StackPanel>
+        </Button>
+        <Button Name="UpgradeTab" Style="{StaticResource Navigation}" AutomationProperties.Name="升级工作区">
+          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource LineIcon}" Data="M4 15V18Q4 20 6 20H18Q20 20 20 18V15 M12 15V4 M6.7 9L12 3.7 17.3 9"/><TextBlock Text="升级工作区"/></StackPanel>
+        </Button>
+        <Button Name="CheckTab" Style="{StaticResource Navigation}" AutomationProperties.Name="检查工作区">
+          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource LineIcon}" Data="M3 11A8 8 0 1 0 19 11A8 8 0 1 0 3 11 M17 17L21 21 M7.6 11L10 13.6L14.6 8.5"/><TextBlock Text="检查工作区"/></StackPanel>
+        </Button>
+      </StackPanel>
+      <StackPanel Grid.Row="2" Margin="10,0,6,0">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Name="StatusDot" Width="8" Height="8" Margin="0,0,9,0" Fill="#9E94CE"/>
+          <TextBlock Name="Runtime" Text="校验内置环境…" FontWeight="DemiBold" FontSize="13"/>
+        </StackPanel>
+        <TextBlock Name="VersionTag" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+  <Grid Grid.Column="1">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <ScrollViewer Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="42,35,42,24">
+        <TextBlock Name="Heading" Text="新建工作区" FontSize="27" FontWeight="DemiBold"/>
+        <TextBlock Name="Intro" Style="{StaticResource Hint}" Margin="0,9,0,6" FontSize="14" LineHeight="22"/>
+        <StackPanel Name="Fields">
+          <StackPanel Name="NewName">
+            <TextBlock Text="项目名称" Style="{StaticResource Field}"/>
+            <TextBox Name="ProjectName" MaxLength="80" AutomationProperties.Name="项目名称"/>
+          </StackPanel>
+          <TextBlock Name="LocationLabel" Text="工作区位置" Style="{StaticResource Field}"/>
+          <DockPanel>
+            <Button Name="Browse" DockPanel.Dock="Right" Content="选择目录" Margin="10,0,0,0"/>
+            <TextBox Name="Location" AutomationProperties.Name="工作区位置"/>
+          </DockPanel>
+          <TextBlock Name="LocationNote" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+          <StackPanel Name="NewOptions">
+            <TextBlock Style="{StaticResource Field}">项目目标 <Run Foreground="#7D7895" FontWeight="Normal">（可选）</Run></TextBlock>
+            <TextBox Name="Goal" MaxLength="240" AutomationProperties.Name="项目目标"/>
+            <Border CornerRadius="10" Background="#F6F5FC" Margin="0,22,0,0" Padding="17,15,17,15">
+              <StackPanel>
+                <CheckBox Name="Capture" Content="启用关键对话留档  ·  Windows Hooks"/>
+                <TextBlock Name="Privacy" Style="{StaticResource Hint}" Margin="28,7,2,0"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Name="UpgradeOptions">
+            <CheckBox Name="Backup" IsChecked="True" Content="升级前备份助理数据" Margin="0,25,0,12"/>
+            <DockPanel Name="BackupChooser">
+              <Button Name="ChooseBackup" DockPanel.Dock="Right" Content="另存为" Margin="10,0,0,0"/>
+              <TextBox Name="BackupPath" TextWrapping="Wrap" Height="Auto" MinHeight="40" Padding="12,8" AutomationProperties.Name="备份到 ZIP" IsReadOnly="True"/>
+            </DockPanel>
+            <TextBlock Name="BackupNote" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Name="Result" Visibility="Collapsed">
+          <TextBlock Name="ResultTitle" Style="{StaticResource Field}"/>
+          <TextBox Name="FinalPath" TextWrapping="Wrap" Height="Auto" MinHeight="40" Padding="12,8" AutomationProperties.Name="工作区完整路径" IsReadOnly="True"/>
+          <TextBlock Name="ResultNote" Style="{StaticResource Hint}" Margin="0,10,0,14"/>
+          <Button Name="CopyPath" Content="复制工作区路径" HorizontalAlignment="Left" Margin="0,13,0,14"/>
+        </StackPanel>
+        <Border Name="Findings" Visibility="Collapsed" CornerRadius="9" Background="#F6F5FC" Margin="0,17,0,0" Padding="16,15">
+          <TextBlock Name="Report" LineHeight="23" FontSize="13"/>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Name="ErrorBox" Grid.Row="1" Margin="42,0,42,10" Visibility="Collapsed" Background="#FEF1ED"
+            Padding="14,10" CornerRadius="7" MaxHeight="124">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <TextBlock Name="ErrorMessage" FontSize="13" Foreground="#9C3E22" LineHeight="21" AutomationProperties.LiveSetting="Assertive"/>
+      </ScrollViewer>
+    </Border>
+    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#EDEBF4" Padding="42,20,42,22">
+      <DockPanel LastChildFill="True">
+        <Button Name="Primary" DockPanel.Dock="Right" Content="创建工作区" MinWidth="141" MinHeight="45" Margin="14,0,0,0"
+                FontSize="15" FontWeight="DemiBold" Foreground="White" Background="{StaticResource Accent}"
+                BorderBrush="Transparent" IsDefault="True"/>
+        <TextBlock Name="Footer" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Grid>
