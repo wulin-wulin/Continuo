@@ -101,7 +101,7 @@ class PackageTests(unittest.TestCase):
         )
         with zipfile.ZipFile(archive) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.infolist()), 27)
+            self.assertEqual(len(z.infolist()), 28)
             for name in release.FILES:
                 content = z.read(f"Project-Assistant/{name}")
                 self.assertEqual(content, (self.root / name).read_bytes())

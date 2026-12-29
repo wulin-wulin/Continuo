@@ -26,6 +26,7 @@ FILES = (
     "README.md",
     "README.en.md",
     "assets/continuo.svg",
+    "assets/continuo-banner.svg",
     "install.py",
     "docs/guide.md",
     "docs/tasks.md",
