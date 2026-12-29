@@ -36,7 +36,7 @@ def exercise(folder, exe):
         PYTHONHOME="missing",
         PYTHONPATH="missing",
     )
-    subprocess.run([str(harness), str(workspace)], cwd=folder, env=env, check=True, timeout=60)
+    subprocess.run([str(harness), str(workspace)], cwd=folder, env=env, check=True, timeout=100)
     return workspace
 
 
@@ -62,10 +62,13 @@ class GuiTest(unittest.TestCase):
             with zipfile.ZipFile(backup) as z:
                 self.assertIsNone(z.testzip())
                 self.assertEqual(z.read("PROJECT.md"), (work / "PROJECT.md").read_bytes())
-            for target in (work, work.with_name(work.name + "-hooks")):
+            for suffix in ("", "-hooks", "-manual"):
+                target = work.with_name(work.name + suffix)
+                self.assertTrue((target / ".project-assistant.json").is_file())
+                self.assertEqual((target / ".codex/hooks.json").is_file(), suffix == "-hooks")
                 for old in ("scripts/tutorial.py", "docs/tutorial.md", "memory/tutorial.sqlite3"):
                     self.assertFalse((target / old).exists(), old)
-            for frame in ("create", "finish", "upgrade", "check", "hooks"):
+            for frame in ("create", "finish", "upgrade", "check", "hooks", "unavailable"):
                 self.assertGreater((work.parent / (frame + ".png")).stat().st_size, 10000)
 
 

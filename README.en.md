@@ -2,7 +2,7 @@
 
 # Continuo · Pick up where you left off
 
-**0.5.1** · [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) · [简体中文](README.md) · [Review hooks](docs/hooks.md) · [Workspace guide](docs/guide.md) · [Runtime](docs/runtime.md) · [Memory](docs/memory.md) · [Task handoffs](docs/tasks.md)
+**0.5.2** · [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) · [简体中文](README.md) · [Review hooks](docs/hooks.md) · [Workspace guide](docs/guide.md) · [Runtime](docs/runtime.md) · [Memory](docs/memory.md) · [Task handoffs](docs/tasks.md)
 
 Continuo keeps a local workspace for one long-running project. In Codex, one conversation can agree on a scope, another can review the work, and a later session can pick up from recorded decisions, tasks, and evidence.
 
@@ -17,16 +17,18 @@ Continuo keeps a local workspace for one long-running project. In Codex, one con
 Use Windows 10 or 11 x64 with .NET Framework 4.8. The installer works offline and gives each workspace its own copy of CPython 3.14.11. Setup, upgrades, diagnostics, project commands and optional hooks can run without system Python. Global settings and `PATH` stay unchanged. See [runtime details](docs/runtime.md).
 
 1. Run the installer and select **新建工作区** (create workspace). Enter a project name and choose a new or empty directory on a local drive. Avoid redirected paths and folders inside another assistant workspace. Existing project materials can stay in their original location.
-2. Keep the default summary mode unless you want to store selected exchanges. Optional capture requires approval of the project hooks in Codex.
-3. Open the new folder containing `PROJECT.md` in Codex. Try “I’m writing a neighborhood guide. Record our decision to cover two walking routes for the first edition. Set field verification of the first route as the next task.”
+2. **创建完成后在 Codex 中打开项目** (open in Codex after creation) is checked by default. Click **创建工作区**. Once the new workspace passes verification, the installer asks the Codex desktop app to open it. Uncheck the option to open it later.
+3. Check that Codex has opened the new project. Try “I’m writing a neighborhood guide. Record our decision to cover two walking routes for the first edition. Set field verification of the first route as the next task.”
 
-If you opted into capture and the configured hooks have yet to report an event, the first reply ends with a one-time review prompt. In Codex desktop, open **Settings → Hooks**. In the CLI, run `/hooks` in this workspace. Check that all four project events run this workspace’s `scripts/hooks.py`. Trust only commands you recognize, keep them enabled, and start a new conversation in the same workspace. See [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
+If the project does not open, click **在 Codex 中打开** to retry, or copy the path and add the folder containing `PROJECT.md` in Codex. No Codex CLI installation is required.
+
+Summary mode is the default. If you opted into capture and the configured hooks have yet to report an event, the first reply ends with a one-time review prompt. In Codex desktop, open **Settings → Hooks**. In the CLI, run `/hooks` in this workspace. Check that all four project events run this workspace’s `scripts/hooks.py`. Trust only commands you recognize, keep them enabled, and start a new conversation in the same workspace. See [Codex hook review](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks).
 
 For an existing workspace, choose **升级工作区** (upgrade) or **检查工作区** (read-only check). Select the folder containing `.project-assistant.json`. Upgrading a legacy workspace with the EXE adds a private runtime. Open the workspace directly in Codex for regular use.
 
 ### ZIP or command line
 
-The ZIP requires an existing Python 3.11+ installation. Extract `Project-Assistant-0.5.1.zip`. Open the `Project-Assistant` folder containing `install.py` in Codex and ask “Help me set up a project assistant.” After you confirm the destination, the assistant can run the installer. To do it yourself, run this command in the extracted folder.
+The ZIP requires an existing Python 3.11+ installation. Extract `Project-Assistant-0.5.2.zip`. Open the `Project-Assistant` folder containing `install.py` in Codex and ask “Help me set up a project assistant.” After you confirm the destination, the assistant can run the installer. To do it yourself, run this command in the extracted folder.
 
 ```shell
 python -X utf8 -B install.py "../My guide" --name "Walking guide" --goal "Field-check two routes"

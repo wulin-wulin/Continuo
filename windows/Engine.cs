@@ -45,7 +45,7 @@ for name, part in report['checks'].items():
 
         // Escape for the Windows C runtime argv decoder, including trailing
         // backslashes. No string ever goes through cmd.exe or PowerShell.
-        private static string Quote(string value)
+        internal static string Quote(string value)
         {
             if (value == null || value.IndexOf('\0') >= 0)
                 throw new InvalidOperationException("安装参数无效。");
@@ -96,7 +96,7 @@ for name, part in report['checks'].items():
             }
         }
 
-        private static bool LocalDrivePath(string value)
+        internal static bool LocalDrivePath(string value)
         {
             return !String.IsNullOrWhiteSpace(value) && Regex.IsMatch(value, @"^[A-Za-z]:[\\/]");
         }

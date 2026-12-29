@@ -2,7 +2,7 @@
 
 # Continuo · 让下一次对话接得上
 
-**0.5.1**　·　[下载最新版](https://github.com/wulin-wulin/Continuo/releases/latest)　·　[English](README.en.md)　·　[审阅 Hooks](docs/hooks.md)　·　[工作区手册](docs/guide.md)　·　[内置环境](docs/runtime.md)　·　[记忆整理](docs/memory.md)　·　[任务交接](docs/tasks.md)
+**0.5.2**　·　[下载最新版](https://github.com/wulin-wulin/Continuo/releases/latest)　·　[English](README.en.md)　·　[审阅 Hooks](docs/hooks.md)　·　[工作区手册](docs/guide.md)　·　[内置环境](docs/runtime.md)　·　[记忆整理](docs/memory.md)　·　[任务交接](docs/tasks.md)
 
 Continuo 为一个长期项目建立一份本地工作区。你可以在 Codex 的一条对话里确定目标，在另一条对话里检查成果。下一次接手时，助理从已记录的决定、任务和证据里找出值得先做的事。
 
@@ -17,16 +17,18 @@ Continuo 为一个长期项目建立一份本地工作区。你可以在 Codex �
 适用于 Windows 10/11 x64 和 .NET Framework 4.8。安装器可离线工作，为每个项目单独放置一份 CPython 3.14.11。新建、升级、检查以及后续的工作区命令都无需系统 Python，不更改全局配置或 `PATH`。详见[内置环境说明](docs/runtime.md)。
 
 1. 启动安装器，选「新建工作区」。填入项目名称，在本机磁盘上选择新目录或空目录。请避开重定向路径和已有的助理工作区。原始项目文件可以留在原处。
-2. 保留默认的摘要模式，或勾选「配置关键对话留档」。创建完成后，在 Codex 打开含 `PROJECT.md` 的工作区。
-3. 发出第一条消息。例如“我要编一本社区步行手册，首版只做两条路线。请记录这个决定，把第一条路线的实地核验列为下一步。”
+2. 默认勾选「创建完成后在 Codex 中打开项目」。点击「创建工作区」，校验通过后，安装器会尝试用 Codex 桌面端打开新目录。想稍后打开可取消勾选。
+3. 确认 Codex 打开的是新项目，发出第一条消息。例如“我要编一本社区步行手册，首版只做两条路线。请记录这个决定，把第一条路线的实地核验列为下一步。”
 
-**仅当你选择留档时**，才需要在 Codex 桌面端打开「设置 → Hooks（钩子）」。核对本项目的命令，只信任你认可的内容，然后在同一工作区新开对话。配置正常但尚未收到事件时，首次答复末尾会附一次[审阅提示](docs/hooks.md)。
+如果项目没有打开，点击完成页的「在 Codex 中打开」重试，或复制路径，在 Codex 中手动添加含 `PROJECT.md` 的目录。
+
+默认使用摘要模式。**仅当你勾选「配置关键对话留档」时**，才需要在 Codex 桌面端打开「设置 → Hooks（钩子）」。核对本项目的命令，只信任你认可的内容，然后在同一工作区新开对话。配置正常但尚未收到事件时，首次答复末尾会附一次[审阅提示](docs/hooks.md)。
 
 已有项目可选「升级工作区」或「检查工作区」，指向包含 `.project-assistant.json` 的目录。检查只读取状态。用 EXE 升级旧工作区时会一并加入本地 Python。此后直接在 Codex 打开该工作区即可。
 
 ### ZIP 与命令行
 
-`Project-Assistant-0.5.1.zip` 适用于已有 Python 3.11+ 的用户，不含 Python。解压后在 Codex 打开包含 `install.py` 的 `Project-Assistant` 文件夹，说“带我建一个项目助理”。确认位置后，助理可以运行安装命令。也可以在该文件夹的终端直接执行下面的命令。
+`Project-Assistant-0.5.2.zip` 适用于已有 Python 3.11+ 的用户，不含 Python。解压后在 Codex 打开包含 `install.py` 的 `Project-Assistant` 文件夹，说“带我建一个项目助理”。确认位置后，助理可以运行安装命令。也可以在该文件夹的终端直接执行下面的命令。
 
 ```shell
 python -X utf8 -B install.py "../我的项目助理" --name "步行手册" --goal "交付两条实地核验过的路线"

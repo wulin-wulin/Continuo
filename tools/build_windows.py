@@ -14,7 +14,13 @@ else:
     import package
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ("windows/Engine.cs", "windows/Setup.cs", "windows/Setup.xaml", "windows/app.manifest")
+SOURCES = (
+    "windows/Engine.cs",
+    "windows/CodexDesktop.cs",
+    "windows/Setup.cs",
+    "windows/Setup.xaml",
+    "windows/app.manifest",
+)
 BRANDING = ("assets/continuo.ico", "assets/continuo.png")
 REFERENCES = (
     "System.Xaml",
@@ -106,6 +112,7 @@ def build(root=ROOT):
                 "/resource:continuo.png,Brand.png",
                 "/out:" + name,
                 "Engine.cs",
+                "CodexDesktop.cs",
                 "Setup.cs",
                 "Version.cs",
             ],

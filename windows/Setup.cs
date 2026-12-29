@@ -30,6 +30,8 @@ namespace Continuo
         bool busy, ready, completed, autoPath = true, changing;
         string backupOverride;
         readonly string version;
+        readonly Action<string> openProject;
+        Task<string> pendingOpen;
 
         static Stream Resource(string name)
         {
@@ -38,8 +40,12 @@ namespace Continuo
             return source;
         }
 
-        public SetupWindow()
+        public SetupWindow() : this(CodexDesktop.Open) { }
+
+        public SetupWindow(Action<string> openProject)
         {
+            if (openProject == null) throw new ArgumentNullException("openProject");
+            this.openProject = openProject;
             version = typeof(SetupWindow).Assembly.GetName().Version.ToString(3);
             Title = "Continuo   ·   工作区助手";
             Width = Math.Min(948, SystemParameters.WorkArea.Width);
@@ -90,6 +96,13 @@ namespace Continuo
             Toggle("Backup").Click += (s,e) => UpdateBackup();
             Toggle("Capture").Click += (s,e) => UpdatePrivacy();
             Btn("Primary").Click += async (s,e) => await Submit();
+            Btn("OpenFolder").Click += (s,e) => {
+                try {
+                    string folder=Box("FinalPath").Text;
+                    if (!Directory.Exists(folder)) throw new IOException("该工作区已移动，请核对新位置。");
+                    Process.Start(new ProcessStartInfo(folder){UseShellExecute=true,Verb="open"});
+                } catch(Exception ex) { Error(ex.Message); }
+            };
             Btn("CopyPath").Click += (s,e) => {
                 try { Clipboard.SetText(Box("FinalPath").Text); Btn("CopyPath").Content = "路径已复制"; }
                 catch (Exception) { Error("暂时无法使用剪贴板，请选中上面的路径复制。"); }
@@ -128,8 +141,8 @@ namespace Continuo
             string action = mode == Mode.Create ? "创建工作区" :
                             mode == Mode.Check ? "开始检查" :
                             Toggle("Backup").IsChecked == true ? "备份并升级" : "升级工作区";
-            Btn("Primary").Content = !ready ? "重新检测" : completed ? "打开文件夹" : action;
-            Label("Footer", completed ? "在 Codex 中打开上面的工作区即可开始。" :
+            Btn("Primary").Content = !ready ? "重新检测" : completed ? "在 Codex 中打开" : action;
+            Label("Footer", completed ? "如果项目没有出现，可复制路径，在 Codex 中手动添加。" :
                 !ready ? "运行环境随安装包提供，无需另装 Python。" :
                 mode == Mode.Check ? "检查结果仅在本窗口显示。" :
                 mode == Mode.Upgrade ? "如发现程序文件被修改，将停止升级。" :
@@ -155,6 +168,7 @@ namespace Continuo
             if (busy) return;
             mode = next;
             completed = false;
+            pendingOpen = null;
             for (int i=0; i<3; i++) Btn(TabNames[i]).Tag = i == (int)mode ? "active" : "";
             Label("Heading", Titles[(int)mode]);
             Label("Intro", Intro[(int)mode]);
@@ -261,16 +275,39 @@ namespace Continuo
                 Error(e.Message);
             } finally { Lock(false,""); }
         }
+        string LaunchStatus(string folder)
+        {
+            try {
+                openProject(folder);
+                return "已请求 Codex 打开这个项目。确认目录后，就可以开始对话。";
+            } catch (DirectoryNotFoundException) {
+                return "未能打开工作区。请检查项目目录是否已移动，或文件是否完整。";
+            } catch (FileNotFoundException) {
+                return "未找到 Codex 桌面应用。工作区已保留，安装 Codex 后可在这里重试。";
+            } catch (Exception) {
+                return "未能启动 Codex。工作区已保留，请重试或在 Codex 中手动添加下方目录。";
+            }
+        }
+
+        async Task RequestOpen()
+        {
+            string path=Box("FinalPath").Text;
+            Lock(true,"正在打开…");
+            // A stuck desktop activation must not block the installer or send duplicate requests.
+            if (pendingOpen == null || pendingOpen.IsCompleted)
+                pendingOpen=Task.Run(()=>LaunchStatus(path));
+            Task finished=await Task.WhenAny(pendingOpen, Task.Delay(8000));
+            Label("Intro", finished == pendingOpen ? await pendingOpen :
+                "Codex 暂未响应。工作区已保留，可以复制下方路径手动添加。");
+        }
+
         public async Task Submit()
         {
             if (busy) return;
             if (!ready) { await Probe(); return; }
             if (completed) {
-                try {
-                    string folder=Box("FinalPath").Text;
-                    if (!Directory.Exists(folder)) throw new IOException("该工作区已移动，请核对新位置。");
-                    Process.Start(new ProcessStartInfo(folder){UseShellExecute=true,Verb="open"});
-                } catch(Exception e) { Error(e.Message); }
+                try { await RequestOpen(); }
+                finally { Lock(false,""); }
                 return;
             }
             Show("ErrorBox",false);
@@ -278,6 +315,7 @@ namespace Continuo
             string backup=null;
             try {
                 string path=Target();
+                bool launchAfterCreate=mode==Mode.Create && Toggle("AutoOpen").IsChecked==true;
                 if(mode==Mode.Check){
                     Lock(true,"正在检查…");
                     string report=await Task.Run(()=>Engine.Diagnose(path));
@@ -318,7 +356,7 @@ namespace Continuo
                 Show("Result",true);
                 paths[1]=paths[2]=path;
                 Label("Heading",mode==Mode.Create ? "工作区已创建" : "工作区已升级");
-                Label("Intro",mode==Mode.Create ? "在 Codex 中打开此目录，发送第一条消息即可开始。" :
+                Label("Intro",mode==Mode.Create ? "项目已就绪。你可以现在打开，也可以稍后在 Codex 中添加下方目录。" :
                       "工作区校验通过。请在 Codex 中重新打开，核对配置和项目进度。");
                 Label("ResultTitle","工作区位置");
                 Box("FinalPath").Text=path;
@@ -332,6 +370,7 @@ namespace Continuo
                     "当前使用摘要模式，不自动保存对话原文。");
                 Show("Findings",true);
                 Find<ScrollViewer>("ContentScroll").ScrollToTop();
+                if (launchAfterCreate) await RequestOpen();
             } catch(Exception e) {
                 string note=backup!=null && File.Exists(backup)?"\n指定的备份位置已有文件，请核对并保留。":"";
                 Error(e.Message+note);

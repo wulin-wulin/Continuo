@@ -16,7 +16,7 @@
       <Setter Property="LineHeight" Value="21"/>
     </Style>
     <Style x:Key="Field" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-      <Setter Property="Margin" Value="0,19,0,8"/>
+      <Setter Property="Margin" Value="0,16,0,7"/>
       <Setter Property="FontWeight" Value="DemiBold"/>
     </Style>
     <Style TargetType="TextBox">
@@ -171,7 +171,7 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <ScrollViewer Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="42,35,42,24">
+      <StackPanel Margin="42,30,42,19">
         <TextBlock Name="Heading" Text="新建工作区" FontSize="27" FontWeight="DemiBold"/>
         <TextBlock Name="Intro" Style="{StaticResource Hint}" Margin="0,9,0,6" FontSize="14" LineHeight="22"/>
         <StackPanel Name="Fields">
@@ -188,7 +188,9 @@
           <StackPanel Name="NewOptions">
             <TextBlock Style="{StaticResource Field}">项目目标 <Run Foreground="#7D7895" FontWeight="Normal">（可选）</Run></TextBlock>
             <TextBox Name="Goal" MaxLength="240" AutomationProperties.Name="项目目标"/>
-            <Border CornerRadius="10" Background="#F6F5FC" Margin="0,22,0,0" Padding="17,15,17,15">
+            <CheckBox Name="AutoOpen" IsChecked="True" Margin="0,19,0,0"
+                      Content="创建完成后在 Codex 中打开项目"/>
+            <Border CornerRadius="10" Background="#F6F5FC" Margin="0,16,0,0" Padding="17,13,17,13">
               <StackPanel>
                 <CheckBox Name="Capture" Content="配置关键对话留档  ·  Windows Hooks"/>
                 <TextBlock Name="Privacy" Style="{StaticResource Hint}" Margin="28,7,2,0"/>
@@ -208,7 +210,10 @@
           <TextBlock Name="ResultTitle" Style="{StaticResource Field}"/>
           <TextBox Name="FinalPath" TextWrapping="Wrap" Height="Auto" MinHeight="40" Padding="12,8" AutomationProperties.Name="工作区完整路径" IsReadOnly="True"/>
           <TextBlock Name="ResultNote" Style="{StaticResource Hint}" Margin="0,10,0,14"/>
-          <Button Name="CopyPath" Content="复制工作区路径" HorizontalAlignment="Left" Margin="0,13,0,14"/>
+          <WrapPanel Margin="0,13,0,7">
+            <Button Name="CopyPath" Content="复制工作区路径" Margin="0,0,10,0"/>
+            <Button Name="OpenFolder" Content="打开文件夹"/>
+          </WrapPanel>
         </StackPanel>
         <Border Name="Findings" Visibility="Collapsed" CornerRadius="9" Background="#F6F5FC" Margin="0,17,0,0" Padding="16,15">
           <TextBlock Name="Report" LineHeight="23" FontSize="13"/>
