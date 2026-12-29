@@ -68,7 +68,7 @@ class GuiTest(unittest.TestCase):
                 self.assertEqual((target / ".codex/hooks.json").is_file(), suffix == "-hooks")
                 for old in ("scripts/tutorial.py", "docs/tutorial.md", "memory/tutorial.sqlite3"):
                     self.assertFalse((target / old).exists(), old)
-            for frame in ("create", "finish", "upgrade", "check", "hooks", "unavailable"):
+            for frame in ("create", "pinned", "finish", "upgrade", "check", "hooks", "unavailable"):
                 self.assertGreater((work.parent / (frame + ".png")).stat().st_size, 10000)
 
 

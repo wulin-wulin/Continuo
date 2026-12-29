@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     "windows/Engine.cs",
     "windows/CodexDesktop.cs",
+    "windows/WorkspaceLocations.cs",
     "windows/Setup.cs",
     "windows/Setup.xaml",
     "windows/app.manifest",
@@ -113,6 +114,7 @@ def build(root=ROOT):
                 "/out:" + name,
                 "Engine.cs",
                 "CodexDesktop.cs",
+                "WorkspaceLocations.cs",
                 "Setup.cs",
                 "Version.cs",
             ],

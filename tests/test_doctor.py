@@ -128,11 +128,15 @@ class DoctorTests(unittest.TestCase):
             self.assertEqual(self.state(), "configured")
             startup = self.cli("scripts/doctor.py", "--startup")
             self.assertIn("python -X utf8 -B scripts/doctor.py --hook-guide", startup)
+            self.assertIn("非阻塞提问卡片", startup)
+            self.assertIn("首次答复开头", startup)
             self.assertNotIn("教程", startup)
         self.assertEqual(before, self.snapshot())
         with ThreadPoolExecutor(max_workers=3) as pool:
             results = list(pool.map(lambda _: self.claim(), range(3)))
         self.assertCountEqual(results, [doctor.HOOK_GUIDE, "", ""])
+        self.assertTrue(doctor.HOOK_GUIDE.startswith("**关键对话留档"))
+        self.assertIn("**\n\n", doctor.HOOK_GUIDE)
         for key in (
             "设置",
             "Hooks",
@@ -208,6 +212,10 @@ class DoctorTests(unittest.TestCase):
         self.assertIn(embedded.VERSION, checks["python"]["text"])
         self.assertEqual(checks["hooks"]["code"], "configured")
         self.assertIn(prefix + "doctor.py --hook-guide", self.cli("scripts/doctor.py", "--startup"))
+        instructions = (self.root / "AGENTS.md").read_text(encoding="utf8")
+        for key in ("request_user_input_async", "查看审阅步骤", "先继续当前任务", "首次答复开头", "不等待用户选择"):
+            self.assertIn(key, instructions)
+        self.assertNotIn("答复末尾", instructions)
         self.assertEqual(self.claim(), doctor.HOOK_GUIDE)
         self.assertEqual(self.claim(), "")
         start = self.hook("SessionStart", source="startup")["hookSpecificOutput"]["additionalContext"]

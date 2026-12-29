@@ -1,6 +1,8 @@
 # Continuo 的 Windows 内置运行环境
 
-在 Windows 10/11 x64、.NET Framework 4.8 和 Codex 环境下，用 **Continuo-Setup-0.5.2.exe** 建立工作区即可。无需单独安装 Python、pip 或项目依赖。安装程序可离线完成新建、升级和本地检查。使用 Codex 对话仍遵循客户端自身的登录和网络要求。
+在 Windows 10/11 x64、.NET Framework 4.8 和 Codex 环境下，用 **Continuo-Setup-0.5.3.exe** 建立工作区即可。无需单独安装 Python、pip 或项目依赖。安装程序可离线完成新建、升级和本地检查。使用 Codex 对话仍遵循客户端自身的登录和网络要求。
+
+安装器在当前账户的 `%LOCALAPPDATA%\Continuo\Setup` 中用 `default-parent.txt` 和 `last-parent.txt` 分别保存固定的父目录和上次创建成功的父目录。两项都不可用时，沿用文档目录下的 `Continuo`。这些记录不会写入项目或随工作区备份。
 
 ## 在 Codex 中打开项目
 
@@ -19,7 +21,7 @@ Windows 安装器通过 `--open-project` 将工作区的绝对路径传给已安
 - 只有用户选择关键对话留档才会生成本工作区的 Hooks。命令使用本地运行环境，仍需在 Codex 审阅启用。移动目录后请用 EXE 的「升级工作区」刷新路径，再次审阅并验证。
 - 升级前结束写入，另行备份个人作品。助理数据备份不含内置 Python。恢复时先把可信备份解压到**新的空目录**，再用 EXE 对解压出的工作区执行「升级工作区」，核验完成后才在 Codex 打开。
 - 如提示运行环境缺失或文件被修改，保留原目录并用 EXE 检查。核实缺失的文件后，可用同版或新版 EXE 的「升级工作区」补齐。不要用系统 Python 覆盖其中的文件或向内置环境安装 Python 包。若升级仍受阻，可从可信备份恢复至新目录。
-- 便携包 `Project-Assistant-0.5.2.zip` 供已有 Python 3.11+ 的用户使用。需要转为内置版时，用 Windows x64 安装器升级原工作区。已有内置运行环境的工作区继续用 EXE 升级。
+- 便携包 `Project-Assistant-0.5.3.zip` 供已有 Python 3.11+ 的用户使用。需要转为内置版时，用 Windows x64 安装器升级原工作区。已有内置运行环境的工作区继续用 EXE 升级。
 
 ## 随附软件与变更说明
 

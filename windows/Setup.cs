@@ -24,7 +24,8 @@ namespace Continuo
             "只读检查本地工作区的安装文件、记忆库和 Hooks 状态。不会显示对话正文。"
         };
         readonly Grid form;
-        readonly string parent;
+        readonly WorkspaceLocations locations;
+        readonly Func<string,string> chooseParent;
         readonly string[] paths = new string[3];
         Mode mode;
         bool busy, ready, completed, autoPath = true, changing;
@@ -43,9 +44,15 @@ namespace Continuo
         public SetupWindow() : this(CodexDesktop.Open) { }
 
         public SetupWindow(Action<string> openProject)
+            : this(openProject, WorkspaceLocations.SettingsDirectory(), null) { }
+
+        public SetupWindow(Action<string> openProject, string settingsDirectory, Func<string,string> chooseParent)
         {
             if (openProject == null) throw new ArgumentNullException("openProject");
             this.openProject = openProject;
+            locations = new WorkspaceLocations(settingsDirectory);
+            this.chooseParent = chooseParent ?? (initial => ChooseFolder(initial,
+                "选择存放新工作区的父目录。每个项目会在此目录下新建自己的文件夹。", true));
             version = typeof(SetupWindow).Assembly.GetName().Version.ToString(3);
             Title = "Continuo   ·   工作区助手";
             Width = Math.Min(948, SystemParameters.WorkArea.Width);
@@ -65,9 +72,6 @@ namespace Continuo
                 brand.Freeze();
                 Find<Image>("Brand").Source = brand;
             }
-            parent = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            if (String.IsNullOrEmpty(parent)) parent = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            parent = Path.Combine(parent, "Continuo");
             Label("VersionTag", "Continuo   v" + version);
             Box("ProjectName").Text = "我的项目";
             paths[0] = DefaultPath();
@@ -92,6 +96,8 @@ namespace Continuo
                 if (autoPath && mode == Mode.Create) SetPath(DefaultPath());
             };
             Btn("Browse").Click += (s,e) => Browse();
+            Btn("SetDefault").Click += (s,e) => ChangeDefault(false);
+            Btn("FollowLast").Click += (s,e) => ChangeDefault(true);
             Btn("ChooseBackup").Click += (s,e) => ChooseBackup();
             Toggle("Backup").Click += (s,e) => UpdateBackup();
             Toggle("Capture").Click += (s,e) => UpdatePrivacy();
@@ -154,7 +160,38 @@ namespace Continuo
             string name = Box("ProjectName").Text.Trim();
             if (String.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
                 name.EndsWith(".") || name.Length > 80) name = "我的项目";
-            return Path.Combine(parent, name);
+            return Path.Combine(locations.Parent, name);
+        }
+        void UpdateLocationControls()
+        {
+            Show("DefaultControls", mode == Mode.Create);
+            if (mode != Mode.Create) {
+                Label("LocationNote","请选择包含 PROJECT.md 和 .project-assistant.json 的工作区根目录。");
+                return;
+            }
+            Show("FollowLast", locations.HasDefault);
+            Btn("SetDefault").Content = locations.HasDefault ? "更改默认目录" : "设置默认目录";
+            Btn("SetDefault").ToolTip = "选择存放新项目的父目录，项目名会自动追加。";
+            Label("LocationNote",locations.DefaultUnavailable ?
+                "固定的目录暂不可用，请核对当前位置或更改默认目录。" :
+                locations.HasDefault ? "默认目录已固定。本次仍可选择其他新目录或空文件夹。" :
+                "请选择新目录或空文件夹。创建成功后会记住上级目录。");
+        }
+        void ChangeDefault(bool followLast)
+        {
+            if (busy || mode != Mode.Create) return;
+            try {
+                if (followLast) locations.FollowLast();
+                else {
+                    string selected = chooseParent(locations.Parent);
+                    if (String.IsNullOrEmpty(selected)) return;
+                    locations.SetDefault(selected);
+                }
+                autoPath = true;
+                SetPath(DefaultPath());
+                UpdateLocationControls();
+                if (ready) Show("ErrorBox",false);
+            } catch (Exception e) { Error("未能更改默认目录。" + e.Message); }
         }
         void SetPath(string path)
         {
@@ -181,9 +218,7 @@ namespace Continuo
             if (ready) Show("ErrorBox",false);
             SetPath(paths[(int)mode]);
             Label("LocationLabel",mode == Mode.Create ? "工作区位置" : "已有工作区");
-            Label("LocationNote",mode == Mode.Create ?
-                "请选择新目录或空文件夹。已有资料可以留在原处。" :
-                "请选择包含 PROJECT.md 和 .project-assistant.json 的工作区根目录。");
+            UpdateLocationControls();
             if (mode == Mode.Upgrade) {
                 backupOverride=null;
                 Toggle("Backup").IsChecked=true;
@@ -223,17 +258,27 @@ namespace Continuo
             } catch (Exception) { Box("BackupPath").Text=""; }
             Actions();
         }
+        string ChooseFolder(string initial, string description, bool allowNew)
+        {
+            using (var dialog = new Forms.FolderBrowserDialog())
+            {
+                dialog.Description = description;
+                dialog.ShowNewFolderButton = allowNew;
+                if (Directory.Exists(initial)) dialog.SelectedPath = initial;
+                else if (Engine.LocalDrivePath(initial)) {
+                    string parent = Path.GetDirectoryName(initial);
+                    if (Directory.Exists(parent)) dialog.SelectedPath = parent;
+                }
+                return dialog.ShowDialog(new PickerParent(this)) == Forms.DialogResult.OK
+                    ? dialog.SelectedPath : null;
+            }
+        }
         void Browse()
         {
             try {
-                using (var dialog=new Forms.FolderBrowserDialog())
-                {
-                    dialog.Description = mode==Mode.Create ? "选择新工作区的空文件夹" : "选择已有的工作区根目录";
-                    dialog.ShowNewFolderButton = mode==Mode.Create;
-                    if (Directory.Exists(Box("Location").Text)) dialog.SelectedPath=Box("Location").Text;
-                    if(dialog.ShowDialog(new PickerParent(this))==Forms.DialogResult.OK)
-                        Box("Location").Text=dialog.SelectedPath;
-                }
+                string selected = ChooseFolder(Box("Location").Text,
+                    mode==Mode.Create ? "选择新工作区的空文件夹" : "选择已有的工作区根目录", mode==Mode.Create);
+                if (selected != null) Box("Location").Text = selected;
             } catch (Exception e) { Error(e.Message); }
         }
         sealed class PickerParent : Forms.IWin32Window
@@ -342,8 +387,11 @@ namespace Continuo
                 }
                 Lock(true,mode==Mode.Create?"正在创建…":"正在升级…");
                 string result=await Task.Run(()=>Engine.Run(args.ToArray()));
-                // A completed project's private goal and capture consent belong to that project only.
+                string note = backup == null ? "" : "已保存本地备份  " + backup;
                 if (mode==Mode.Create) {
+                    try { locations.Created(path); }
+                    catch (Exception) { note = "工作区已创建，但未能记住本次使用的父目录。"; }
+                    // A completed project's private goal and capture consent belong to that project only.
                     Toggle("Capture").IsChecked=false;
                     Box("Goal").Text="";
                     autoPath=true;
@@ -361,12 +409,12 @@ namespace Continuo
                 Label("ResultTitle","工作区位置");
                 Box("FinalPath").Text=path;
                 Btn("CopyPath").Content="复制工作区路径";
-                Label("ResultNote",backup==null ? "" : "已保存本地备份  "+backup);
-                Show("ResultNote",backup!=null);
+                Label("ResultNote",note);
+                Show("ResultNote",note.Length!=0);
                 bool hooks=mode==Mode.Create ? args.Contains("--auto-memory") :
                     result.IndexOf("\n已生成项目 Hooks。", StringComparison.Ordinal)>=0;
                 Label("Report",hooks ?
-                    "项目 Hooks 已配置。如需审阅，首次提问后会提示如何在 Codex 中确认信任。" :
+                    "已配置关键对话留档。请在 Codex 的「设置 → Hooks」审阅四条命令，只启用你信任的命令，再在同一工作区新开对话。" :
                     "当前使用摘要模式，不自动保存对话原文。");
                 Show("Findings",true);
                 Find<ScrollViewer>("ContentScroll").ScrollToTop();

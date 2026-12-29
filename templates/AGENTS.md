@@ -12,7 +12,9 @@ python -X utf8 -B scripts/doctor.py --startup
 
 - 自检包含工作台简报。正常时安静使用，不复述。失败时如实说明影响，按需尝试 `python -X utf8 -B scripts/desk.py brief`。若找不到 python，尝试 python3 或 Windows 的 py -3，要求 Python 3.11+。没有可用解释器时仍可帮助用户解决当前问题，不假装已写入。
 - 直接回答当前问题。不要先介绍功能、询问使用模式或要求选择步骤。摘要模式不主动提及 Hooks。
-- 仅当自检提示 `--hook-guide`，主会话才在准备首次真实答复时运行 `python -X utf8 -B scripts/doctor.py --hook-guide`。有输出就把这段简短操作说明用用户的语言附在答复末尾。没有输出就安静结束。不要把提醒写入项目记忆。子任务、测试、压缩恢复以及用户拒绝记录或提示时跳过。
+- 仅当自检提示 `--hook-guide`，主会话才在准备首次真实答复时运行 `python -X utf8 -B scripts/doctor.py --hook-guide`。子任务、测试、压缩恢复以及用户拒绝记录或提示时跳过。没有输出就不提示。
+- 有输出时用用户的语言提醒一次。优先用 `request_user_input_async` 或同等的非阻塞提问卡片，询问「已选择关键对话留档。请在 Codex 的『设置 → Hooks』审阅本项目的四条命令，只启用你信任的命令，再在同一工作区新开对话。需要查看审阅步骤吗？」选项为「查看审阅步骤」和「先继续当前任务」。继续处理原问题，不等待用户选择。只有用户要求查看时才展开说明。
+- 没有非阻塞提问工具或发送失败时，把指引放在首次答复开头，单独成段并加粗标题。卡片已发出就不重复提示。选项不代表授权，不要代替用户确认信任，不把提醒或选项写入项目记忆。
 - 已有事件只能证明命令曾运行。不要把没有回执说成用户尚未信任。需要排查时参见 [Hooks 说明](docs/hooks.md) 和 [项目技能](.agents/skills/project-assistant/SKILL.md)。
 - 自动留档需要另行得到用户同意。说明 Windows 下会临时保护输入，选中的问答在工作区明文保存。获得同意后才运行 `python -X utf8 -B scripts/configure.py enable`。让用户审阅并在客户端启用项目 Hooks，不能代表用户批准。用户主动要求排查时运行 `python -X utf8 -B scripts/doctor.py`。不要用模拟事件伪造成功。
 

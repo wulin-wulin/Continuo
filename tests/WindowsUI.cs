@@ -70,10 +70,25 @@ public static class WindowsUI
 
     static async Task Exercise(string path)
     {
-        window=new SetupWindow(RecordLaunch);
-        root=(Grid)window.Content;
+        string parent=Path.GetDirectoryName(Path.GetFullPath(path));
+        string settings=Path.Combine(parent,"preferences");
+        string last=Path.Combine(settings,"last-parent.txt");
+        string pinned=Path.Combine(settings,"default-parent.txt");
+        string selection=null;
+        Action reopen=()=>{
+            window=new SetupWindow(RecordLaunch,settings,current=>selection);
+            root=(Grid)window.Content;
+        };
+        reopen();
+        string initial=Input("Location").Text;
+        Check(Path.GetFileName(initial)=="我的项目" && Path.GetFileName(Path.GetDirectoryName(initial))=="Continuo",
+              "First launch should keep the original default");
         await window.Probe();
         Check(Node<TextBlock>("Runtime").Text.StartsWith("内置 Python 3."),"Runtime");
+        Check(Node<FrameworkElement>("DefaultControls").Visibility==Visibility.Visible,"Missing directory settings");
+        Click("SetDefault");
+        Check(Input("Location").Text==initial && !File.Exists(pinned) && !File.Exists(last),
+              "Cancel or startup changed directory preferences");
         Input("ProjectName").Text="社区步行手册";
         Input("Goal").Text="整理两条路线，交给新会话核对";
         Input("Location").Text=@"D:\Continuo\社区步行手册";
@@ -99,18 +114,26 @@ public static class WindowsUI
         string summary=Node<TextBlock>("Report").Text;
         Check(summary.Contains("摘要模式") && !summary.Contains("审阅") && !summary.Contains("教程"),"Summary notice");
         Click("CreateTab");
-        Check(Input("Goal").Text.Length==0 && Input("Location").Text!=path,"Old project setup persisted");
+        Check(Input("Goal").Text.Length==0 && Input("Location").Text==Path.Combine(parent,"我的项目"),
+              "New workspaces should be siblings");
+        Check(File.ReadAllText(last).Trim()==parent,"Expected only the parent of the successful creation");
+        // Simulate a more recent creation elsewhere. The following actions must not overwrite it.
+        string elsewhere=Directory.CreateDirectory(Path.Combine(parent,"另一个位置")).FullName;
+        File.WriteAllText(last,elsewhere);
         Input("Location").Text=path;
         await window.Submit();
         Check(Node<Border>("ErrorBox").Visibility==Visibility.Visible,"Reinstall was allowed");
         Check(launches.IsEmpty,"Rejected install triggered a launch");
+        Check(File.ReadAllText(last).Trim()==elsewhere,"Failed creation changed the last directory");
         Click("CheckTab");
+        Check(Node<FrameworkElement>("DefaultControls").Visibility==Visibility.Collapsed,"Directory settings during check");
         Check(Node<StackPanel>("NewOptions").Visibility==Visibility.Collapsed,"Create options during check");
         await window.Submit();
         Check(Node<TextBlock>("Report").Text.Contains("工作台可读"),"Diagnose");
         Check(launches.IsEmpty,"Diagnostics triggered a launch");
         Frame("check");
         Click("UpgradeTab");
+        Check(Node<FrameworkElement>("DefaultControls").Visibility==Visibility.Collapsed,"Directory settings during upgrade");
         Check(Node<StackPanel>("NewOptions").Visibility==Visibility.Collapsed,"Create options during upgrade");
         var backup=Node<CheckBox>("Backup");
         backup.IsChecked=false;
@@ -124,9 +147,31 @@ public static class WindowsUI
         Check(Node<TextBlock>("Heading").Text=="工作区已升级","Upgrade");
         Check(File.Exists(archive),"No backup");
         Check(launches.IsEmpty,"Upgrade triggered a launch");
+        Check(File.ReadAllText(last).Trim()==elsewhere,"Check or upgrade changed the last directory");
         Click("CreateTab");
+        string fixedParent=Directory.CreateDirectory(Path.Combine(parent,"固定 位置")).FullName;
+        selection=path;
+        Click("SetDefault");
+        Check(!File.Exists(pinned) && Node<Border>("ErrorBox").Visibility==Visibility.Visible,
+              "A workspace was accepted as the parent of another workspace");
+        selection=elsewhere;
+        Click("SetDefault");
+        Check(File.ReadAllText(pinned).Trim()==elsewhere,"Initial pin did not persist");
+        selection=fixedParent;
+        Input("ProjectName").Text="新项目";
+        Click("SetDefault");
+        Check(Input("Location").Text==Path.Combine(fixedParent,"新项目"),"Pin did not apply to the current name");
+        Input("ProjectName").Text="社区步行手册";
+        Check(Input("Location").Text==Path.Combine(fixedParent,"社区步行手册"),"Name did not follow the pinned parent");
+        selection=null;
+        Click("SetDefault");
+        Check(File.ReadAllText(pinned).Trim()==fixedParent,"Cancel removed the pinned directory");
+        Input("Location").Text=@"D:\项目\社区步行手册";
+        Frame("pinned");
         string retained=path+"-hooks";
         Input("Location").Text=retained;
+        Input("ProjectName").Text="临时项目";
+        Check(Input("Location").Text==retained,"Name change replaced a manually edited location");
         autoOpen.IsChecked=true;
         var hooks=Node<CheckBox>("Capture");
         hooks.IsChecked=true;
@@ -136,9 +181,11 @@ public static class WindowsUI
         await window.Submit();
         ExpectLaunch(retained);
         CheckResult(retained,"未找到");
+        Check(File.ReadAllText(last).Trim()==parent,"Successful creation with failed launch did not update recent parent");
         Check(File.Exists(Path.Combine(retained,".codex","hooks.json")),"Hooks not configured");
         string notice=Node<TextBlock>("Report").Text;
-        Check(notice.Contains("审阅") && notice.Contains("首次提问") && notice.Contains("信任"),"Missing review notice");
+        Check(notice.Contains("设置 → Hooks") && notice.Contains("审阅") && notice.Contains("四条命令") &&
+              notice.Contains("信任") && notice.Contains("新开对话"),"Missing review steps");
         Check(!notice.Contains("教程"),"Unexpected onboarding in Hooks notice");
         Frame("unavailable");
         launchFailure=new InvalidOperationException();
@@ -153,7 +200,7 @@ public static class WindowsUI
         Frame("hooks");
         Click("CreateTab");
         Check(hooks.IsChecked==false,"Capture consent carried into a second workspace");
-        Check(Input("Location").Text!=path+"-hooks","Previous project location was reused");
+        Check(Input("Location").Text==Path.Combine(fixedParent,"我的项目"),"Temporary location displaced pinned parent");
         string manual=path+"-manual";
         Input("Location").Text=manual;
         autoOpen.IsChecked=false;
@@ -163,6 +210,40 @@ public static class WindowsUI
         await window.Submit();
         ExpectLaunch(manual);
         CheckResult(manual,"已请求");
+        reopen();
+        Check(Input("Location").Text==Path.Combine(fixedParent,"我的项目") &&
+              Node<Button>("FollowLast").Visibility==Visibility.Visible,"Pinned parent did not survive restart");
+        Input("ProjectName").Text="后续项目";
+        Click("FollowLast");
+        Check(Input("Location").Text==Path.Combine(parent,"后续项目"),"Unpin did not restore recent parent");
+        reopen();
+        Input("ProjectName").Text="下一个项目";
+        Check(Input("Location").Text==Path.Combine(parent,"下一个项目"),"Recent parent did not survive restart");
+        File.WriteAllText(pinned,Path.Combine(parent,"不存在的目录"));
+        reopen();
+        Check(Input("Location").Text==Path.Combine(parent,"我的项目"),"Unavailable pin blocked recent parent");
+        File.WriteAllText(last,"invalid\0path");
+        reopen();
+        Check(Input("Location").Text==initial,"Invalid preferences blocked initial fallback");
+
+        // An unavailable settings directory must not turn an installed workspace into a failure.
+        settings=Path.Combine(parent,"blocked-settings");
+        File.WriteAllText(settings,"occupied");
+        reopen();
+        await window.Probe();
+        selection=fixedParent;
+        Click("SetDefault");
+        Check(Input("Location").Text==initial && Node<Border>("ErrorBox").Visibility==Visibility.Visible,
+              "Failed save appeared to change the pinned parent");
+        string unsaved=path+"-no-settings";
+        Input("Location").Text=unsaved;
+        Node<CheckBox>("AutoOpen").IsChecked=false;
+        await window.Submit();
+        CheckResult(unsaved,"项目已就绪");
+        Check(Node<TextBlock>("ResultNote").Text.Contains("未能记住") && launches.IsEmpty,
+              "Missing notice about unavailable preferences");
+        Click("CreateTab");
+        Check(Input("Location").Text==Path.Combine(parent,"我的项目"),"Session lost the last parent");
         Console.WriteLine("Creation, diagnostics, upgrade, automatic and manual Codex launch requests passed");
     }
 

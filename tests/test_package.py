@@ -40,6 +40,11 @@ class PackageTests(unittest.TestCase):
             if "://" not in ref
         }
         self.assertIn("assets/continuo-banner.svg", targets)
+        if page.startswith("docs/quick-start"):
+            visible = markdown.partition("<details>")[0]
+            self.assertIn("> [!IMPORTANT]", visible)
+            self.assertIn("→ Hooks", visible)
+            self.assertIn("](hooks.md)", visible)
         buttons = [name for name in targets if name.startswith("assets/nav-")]
         self.assertEqual(len(buttons), 6, page)
         self.assertEqual(sum("-current" in name for name in buttons), 2, page)

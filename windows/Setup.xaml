@@ -92,6 +92,17 @@
         </Trigger>
       </Style.Triggers>
     </Style>
+    <Style x:Key="LocationAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="MinHeight" Value="26"/>
+      <Setter Property="Padding" Value="6,2"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F1EEFC"/></Trigger>
+      </Style.Triggers>
+    </Style>
     <Style x:Key="LineIcon" TargetType="Path">
       <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
       <Setter Property="StrokeThickness" Value="1.7"/>
@@ -179,7 +190,15 @@
             <TextBlock Text="项目名称" Style="{StaticResource Field}"/>
             <TextBox Name="ProjectName" MaxLength="80" AutomationProperties.Name="项目名称"/>
           </StackPanel>
-          <TextBlock Name="LocationLabel" Text="工作区位置" Style="{StaticResource Field}"/>
+          <DockPanel Margin="0,12,0,4">
+            <StackPanel Name="DefaultControls" DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Name="SetDefault" Content="设置默认目录" Style="{StaticResource LocationAction}"/>
+              <Button Name="FollowLast" Content="跟随上次" Style="{StaticResource LocationAction}"
+                      Foreground="{StaticResource Secondary}" Margin="5,0,0,0"
+                      ToolTip="取消固定，使用上次成功创建工作区的父目录"/>
+            </StackPanel>
+            <TextBlock Name="LocationLabel" Text="工作区位置" Style="{StaticResource Field}" Margin="0,4,0,3"/>
+          </DockPanel>
           <DockPanel>
             <Button Name="Browse" DockPanel.Dock="Right" Content="选择目录" Margin="10,0,0,0"/>
             <TextBox Name="Location" AutomationProperties.Name="工作区位置"/>

@@ -21,11 +21,18 @@
 
 You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer includes Python. You don't need a separate model API key. The installer and detailed guides are in Chinese.
 
-1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.2.exe`. Choose **新建工作区** (new workspace).
+1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.3.exe`. Choose **新建工作区** (new workspace).
 2. Pick a new or empty local folder. Your project files can stay where they are. By default, the installer asks Codex to open the new folder after setup.
 3. Give Codex the project brief in your new workspace. The default summary mode supports long-term memory and cross-chat collaboration. Reopen the same folder whenever you return to the project.
 
+> [!IMPORTANT]
+> **Selected 配置关键对话留档 to capture conversations? Review the hooks in Codex first.** Skip this step in the default summary mode.
+>
+> Open **Settings → Hooks** and [review the four commands for this workspace](hooks.md). Enable only commands you trust, then **start a new chat** in the same workspace.
+
 If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
+
+**Default folder**　Choose **设置默认目录** to pin a parent folder. The installer appends your project name to that folder. **选择目录** overrides the location for one workspace. Without a pinned folder, or after you click **跟随上次**, the installer uses the parent of the last workspace you successfully created.
 
 ### Try a handoff
 
@@ -42,7 +49,7 @@ Once Codex confirms it saved the decision, start a new chat in the **same worksp
 
 On Windows, check **配置关键对话留档** during setup or ask the assistant to configure capture later. Windows protects pending input under your user account. Selected exchanges are stored in plain text once paired.
 
-In Codex, go to **Settings → Hooks** and [review the four project commands](hooks.md). Enable only commands you trust, then start a new chat in that workspace. Prefix a prompt with `【不记】` to exclude a turn or ask to pause automatic capture.
+[Review the setup steps and verify capture](hooks.md). Prefix a prompt with `【不记】` to exclude a turn or ask to pause automatic capture.
 
 The [memory guide](memory.md) covers corrections, archiving and cleanup. Permanent deletion requires a preview and your explicit approval of the items in that batch.
 
