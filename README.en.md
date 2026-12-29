@@ -70,37 +70,6 @@ You dig through old chats, hunt down files and copy updates from one window to a
   Now you can ask how much more you want to take on.
 </p>
 
-## Managing a large project over time
-
-### Set up a project workspace
-
-Create a separate [local workspace](docs/guide.md) for each project and open it in Codex. Describe what you want delivered, where to find the materials and what the assistant can handle on its own. It records project goals and acceptance criteria in `PROJECT.md` and your working preferences for this project in `PROFILE.md`. Your source code and other files can stay where they are.
-
-### Long-term project memory
-
-Continuo keeps local summaries of key decisions, their rationale and sources. When plans change, ask the assistant to mark which decision the new one replaces. Months later, you can still [look up the reasoning by topic](docs/memory.md).
-
-**Project memory lives outside the chat.** Each new chat starts with a short brief covering your goals, preferences and open tasks. Codex retrieves more detail as needed, so the project history can keep growing beyond a single context window.
-
-### Cross-chat collaboration
-
-Have the assistant divide the project into milestones and define the scope, deliverables and acceptance criteria for each task. For parallel work, open chats in the same workspace and have each claim a task. Each chat records progress, file locations and test results on the [shared task list](docs/tasks.md).
-
-You can keep one chat for project updates and have Codex pull together progress from the shared task list. A chat taking over an assignment can follow the task record to the actual files, check the work and pick up what remains.
-
-### Delegate execution and review the results
-
-Delegate an entire milestone to Codex and specify which actions need your approval. During an active session, Codex can work through multiple tasks within the permissions you grant. Have it check each deliverable against your criteria, link the files or test results, and record any checks that remain open. You can also see progress in `NOW.md`.
-
-<details>
-<summary>How do chats share progress and protect handoffs?</summary>
-
-Each workspace follows one project. Chats share the project materials, notes and tasks saved there. You start chats and divide the work in Codex. Continuo doesn’t launch background sessions or automatically sync entire conversations.
-
-Task claims, updates and transfers use version checks to keep stale updates from overwriting a newer review. These checks protect task records. You still need to coordinate edits to the same source files.
-
-</details>
-
 ## Get started on Windows
 
 You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer includes Python. You don't need a separate model API key. The installer and detailed guides are in Chinese.
