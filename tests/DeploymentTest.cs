@@ -2,9 +2,9 @@
 // Exercise real HKCU and Shell Link APIs only below disposable, private test paths.
 using System;
 using System.IO;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Win32;
 
 namespace Continuo
@@ -31,17 +31,42 @@ namespace Continuo
                 return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "");
         }
 
-        static string LinkPath(string name)
+        // Read the saved .lnk through the Unicode shell interface. WScript.Shell
+        // can return an ANSI or 8.3 spelling on an English Windows runner.
+        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+        class SavedLink { }
+
+        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface ILinkReader
         {
-            Type type = Type.GetTypeFromProgID("WScript.Shell", true);
-            object shell = Activator.CreateInstance(type);
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path,
+                int capacity, IntPtr findData, int flags);
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern int GetLongPathName(string path, StringBuilder result, int capacity);
+
+        static string ExistingPath(string path)
+        {
+            Check(Path.IsPathRooted(path) && File.Exists(path), "Missing shortcut target: " + path);
+            var full = new StringBuilder(32768);
+            int length = GetLongPathName(path, full, full.Capacity);
+            Check(length > 0 && length < full.Capacity, "Unable to expand shortcut target: " + path);
+            return full.ToString();
+        }
+
+        static void CheckLink(string name, string expected)
+        {
+            Check(File.Exists(name), "Missing desktop shortcut");
+            var link = new SavedLink();
             try {
-                object link = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
-                    null, shell, new object[] { name });
-                try {
-                    return (string)link.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, link, null);
-                } finally { Marshal.ReleaseComObject(link); }
-            } finally { Marshal.ReleaseComObject(shell); }
+                ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Load(name, 0);
+                var buffer = new StringBuilder(32768);
+                ((ILinkReader)link).GetPath(buffer, buffer.Capacity, IntPtr.Zero, 0);
+                string actual = buffer.ToString();
+                Check(String.Equals(ExistingPath(actual), ExistingPath(expected), StringComparison.OrdinalIgnoreCase),
+                      "Unexpected shortcut target. Expected " + expected + ", got " + actual);
+            } finally { Marshal.ReleaseComObject(link); }
         }
 
         static void Exercise(string temp, Deployment.Target target)
@@ -72,7 +97,8 @@ namespace Continuo
 
             Check(Deployment.Install(target, root, true) == exe, "Unexpected app path");
             string digest = Digest(exe);
-            Check(Directory.Exists(projects) && LinkPath(target.Link) == exe, "Invalid shortcut or Projects path");
+            Check(Directory.Exists(projects), "Missing Projects directory");
+            CheckLink(target.Link, exe);
             using (var key = Registry.CurrentUser.OpenSubKey(target.Key)) {
                 Check(key != null && (string)key.GetValue("InstallLocation") == root &&
                     (string)key.GetValue("UninstallString") == "\"" + exe + "\" --uninstall" &&
@@ -102,16 +128,16 @@ namespace Continuo
                 key.SetValue("ContinuoAppSHA256", Digest(exe));
             Check(Deployment.Install(target, root, true) == exe && Digest(exe) == digest,
                 "In-place upgrade failed");
-            Check(Directory.GetFiles(app, "*.old").Length == 0 && LinkPath(target.Link) == exe,
-                "Upgrade left a backup or changed shortcut");
+            Check(Directory.GetFiles(app, "*.old").Length == 0, "Upgrade left a backup");
+            CheckLink(target.Link, exe);
 
             // A subkey prevents deletion at the last step, after both files have moved.
             using (var child = Registry.CurrentUser.CreateSubKey(target.Key + @"\block")) { }
             bool failed = false;
             try { Deployment.Remove(target, root, digest); }
             catch (InvalidOperationException) { failed = true; }
-            Check(failed && File.Exists(exe) && Digest(exe) == digest && LinkPath(target.Link) == exe,
-                "Uninstall failed to roll back");
+            Check(failed && File.Exists(exe) && Digest(exe) == digest, "Uninstall failed to roll back");
+            CheckLink(target.Link, exe);
             Registry.CurrentUser.DeleteSubKey(target.Key + @"\block");
             Deployment.Remove(target, root, digest);
             Check(!File.Exists(exe) && !File.Exists(target.Link) && Registry.CurrentUser.OpenSubKey(target.Key) == null,
