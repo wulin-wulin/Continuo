@@ -36,14 +36,15 @@ class PackageTests(unittest.TestCase):
         archive, _ = release.build(self.root)
         dest = self.root.parent / "解压 目录"
         with zipfile.ZipFile(archive) as zipped:
-            for page, lang in (("README.md", "zh"), ("README.en.md", "en")):
+            for page in ("README.md", "README.en.md"):
                 markdown = zipped.read("Project-Assistant/" + page).decode("utf-8")
                 images = re.findall(r'(?:src="|!\[[^\]]*\]\()(assets/[^")]+)', markdown)
-                self.assertIn("assets/desk-replay.svg", images)
-                self.assertIn(f"assets/handoff.{lang}.svg", images)
-                self.assertIn(f"assets/review.{lang}.svg", images)
+                self.assertIn("assets/continuo-banner.svg", images)
                 for image in images:
-                    self.assertIn("Project-Assistant/" + image, zipped.namelist())
+                    self.assertEqual(
+                        zipped.read("Project-Assistant/" + image),
+                        (self.root / image).read_bytes(),
+                    )
             zipped.extractall(dest)
         root = dest / "Project-Assistant"
         self.assertTrue((root / "AGENTS.md").is_file())

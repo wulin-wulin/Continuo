@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="192" viewBox="0 0 220 192" role="img">
+  <title>Matched entries in a ledger</title>
+  <defs>
+    <linearGradient id="ink" x2=".72" y2="1">
+      <stop stop-color="#534b97"/><stop offset="1" stop-color="#26204f"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".6" y2="1">
+      <stop stop-color="#ab9bff"/><stop offset=".42" stop-color="#8a75fc"/><stop offset="1" stop-color="#5b46de"/>
+    </linearGradient>
+    <linearGradient id="accent" x2=".86" y2="1">
+      <stop stop-color="#8af2d4"/><stop offset=".55" stop-color="#35c8ab"/><stop offset="1" stop-color="#189095"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".3" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e6e2ff"/>
+    </linearGradient>
+    <radialGradient id="mist">
+      <stop stop-color="#9b84ff" stop-opacity=".4"/><stop offset="1" stop-color="#a392ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#30245d" flood-opacity=".2"/>
+    </filter>
+  </defs>
+  <ellipse cx="108" cy="105" rx="108" ry="87" fill="url(#mist)"/>
+  <ellipse cx="109" cy="103" rx="105" ry="46" transform="rotate(-29 109 103)" fill="none" stroke="#aa9ded" stroke-width="1.5" opacity=".6"/>
+  <path d="M35 37Q37 49 47 50Q37 51 35 63Q33 51 23 50Q33 49 35 37Z" fill="#9887fc"/>
+  <path d="M182 20Q183 28 190 29Q183 30 182 38Q181 30 174 29Q181 28 182 20Z" fill="#35c8ab"/>
+  <circle cx="26" cy="126" r="3" fill="#35c8ab"/>
+  <circle cx="203" cy="80" r="3" fill="#a595f4"/>
+  <g transform="rotate(-8 107 94)" filter="url(#lift)">
+    <rect x="50" y="36" width="111" height="125" rx="14" fill="#4534a8"/>
+    <rect x="56" y="34" width="105" height="122" rx="11" fill="#c4bcff"/>
+    <path d="M65 26h93q8 0 8 8v108H65q-15 0-15 13V40q0-14 15-14Z" fill="url(#violet)"/>
+    <path d="M67 26v115" stroke="#5541c3" stroke-width="3" opacity=".64"/>
+    <rect x="77" y="41" width="78" height="83" rx="5" fill="url(#paper)"/>
+    <path d="M87 54h33" stroke="#463d76" stroke-linecap="round" stroke-width="5.2"/>
+    <path d="M86 65h60m-60 16h60m-60 16h60m-60 16h60m-36-48v48m18-48v48" stroke="#c4bce9" stroke-width="1.7"/>
+    <path d="M89 73h12m-12 16h8m-8 16h11m16-33h7m-7 17h7" stroke="#8573d6" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M86 146h15v24l-7.5-5-7.5 5Z" fill="#ffb14a"/>
+  </g>
+  <g transform="translate(154 127)" filter="url(#lift)">
+    <circle r="35" fill="white"/>
+    <circle r="30" fill="url(#accent)"/>
+    <path d="M-14 0l10 10 19-20" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

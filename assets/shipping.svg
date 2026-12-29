@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="192" viewBox="0 0 220 192" role="img">
+  <title>Code and release checklist</title>
+  <defs>
+    <linearGradient id="ink" x2=".72" y2="1">
+      <stop stop-color="#534b97"/><stop offset="1" stop-color="#26204f"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".6" y2="1">
+      <stop stop-color="#ab9bff"/><stop offset=".42" stop-color="#8a75fc"/><stop offset="1" stop-color="#5b46de"/>
+    </linearGradient>
+    <linearGradient id="accent" x2=".86" y2="1">
+      <stop stop-color="#ffe69b"/><stop offset=".55" stop-color="#ffb664"/><stop offset="1" stop-color="#eb783e"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".3" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e6e2ff"/>
+    </linearGradient>
+    <radialGradient id="mist">
+      <stop stop-color="#9b84ff" stop-opacity=".4"/><stop offset="1" stop-color="#a392ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#30245d" flood-opacity=".2"/>
+    </filter>
+  </defs>
+  <ellipse cx="108" cy="105" rx="108" ry="87" fill="url(#mist)"/>
+  <ellipse cx="109" cy="103" rx="105" ry="46" transform="rotate(-29 109 103)" fill="none" stroke="#aa9ded" stroke-width="1.5" opacity=".6"/>
+  <path d="M35 37Q37 49 47 50Q37 51 35 63Q33 51 23 50Q33 49 35 37Z" fill="#9887fc"/>
+  <path d="M182 20Q183 28 190 29Q183 30 182 38Q181 30 174 29Q181 28 182 20Z" fill="#ffb664"/>
+  <circle cx="26" cy="126" r="3" fill="#ffb664"/>
+  <circle cx="203" cy="80" r="3" fill="#a595f4"/>
+  <g transform="rotate(-6 111 103)" filter="url(#lift)">
+    <rect x="47" y="39" width="131" height="99" rx="12" fill="url(#violet)"/>
+    <rect x="54" y="46" width="117" height="84" rx="7" fill="url(#ink)"/>
+    <path d="M77 69L66 79l11 10" fill="none" stroke="#ccbeff" stroke-linecap="round" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M86 89h13" stroke="#88f5d9" stroke-width="4" stroke-linecap="round"/>
+    <path d="M67 103h34m-34 12h19m6 0h24" stroke="#8176ba" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M34 135h159v4q0 10-14 10H48q-14 0-14-10Z" fill="#9084dd"/>
+    <path d="M34 134h159v3q0 6-11 6H45q-11 0-11-6Z" fill="url(#paper)"/>
+    <path d="M97 134h32l-3 4h-26Z" fill="#c3b2ff"/>
+  </g>
+  <g transform="translate(147 74) rotate(32)" filter="url(#lift)">
+    <path d="M-11 25Q-16 47 0 57Q16 47 11 25Z" fill="url(#accent)"/>
+    <path d="M-15-2Q-35 8-34 35l22-10h24l22 10Q35 8 15-2Z" fill="#a18afc"/>
+    <path d="M0-56Q-34-21-16 24h32Q34-20 0-56Z" fill="url(#paper)"/>
+    <path d="M0-56Q-10-45-15-32h30Q10-45 0-56Z" fill="url(#accent)"/>
+    <circle cy="-8" r="12" fill="#a697fc"/>
+    <circle cy="-8" r="8" fill="#5141a2"/>
+    <path d="M-14 26h28" stroke="#6d50d4" stroke-linecap="round" stroke-width="6"/>
+  </g>
+</svg>

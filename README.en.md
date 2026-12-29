@@ -1,55 +1,103 @@
 <p align="center">
-  <img src="assets/continuo-banner.svg" alt="Continuo" width="440">
+  <img src="assets/continuo-banner.svg" alt="Continuo" width="100%">
 </p>
 
-<h2 align="center">Long-term project memory &amp; cross-chat collaboration</h2>
+<h1 align="center">Continuo turns Codex into your own JARVIS.</h1>
 
 <p align="center">
-  Codex can look up why you made a decision months ago.<br>
-  Let one chat implement a change and another review it.
+  Tony Stark walks back into the workshop and catches up with JARVIS.<br>
+  Open Codex and you have a personal assistant who knows your project.
 </p>
 
 <p align="center">
-  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="README.md">中文</a> · <a href="docs/guide.md">Guide (中文)</a>
+  <a href="https://github.com/wulin-wulin/Continuo/releases/latest"><strong>Download for Windows</strong></a> · <a href="#get-started-on-windows">Quick start</a> · <a href="README.md">中文</a>
 </p>
 
-**Continuo is a local project assistant for Codex.** Each project has its own workspace. Chats in the same workspace share notes and a task list, so you can switch conversations without writing a recap.
+**Your project can outlast any single chat.** Start a fresh conversation whenever the old one fills up. Continuo can look up why you changed plans six months ago, where you left off yesterday and what still needs your attention.
 
-[Trace a decision](#long-term-project-memory) · [Hand off a code review](#cross-chat-collaboration)
+## Continuo might surprise you
 
-## Long-term project memory
+You dig through old chats, hunt down files and copy updates from one window to another. **Somehow, you’ve become your AI’s assistant.**
 
-Each new chat starts with a [project brief](docs/guide.md) covering goals, working preferences and open tasks. Even after several revisions, you can [search the records by topic](docs/memory.md) to see which options you considered and why the plan changed.
+<img align="right" src="assets/ops.svg" width="22%" alt="">
 
-<a name="event-planning"></a>**Fictional example · Weekend screening**　The theater seats 120, but the registration form you set up weeks ago caps signups at 100. Should you raise the limit?
+### Operations · Start your shift with a briefing
 
-![Fictional example. A venue seats 120, with 12 seats for guests and 8 for staff. A new chat confirms the 100 public seats and flags the waitlist test for the 101st signup.](assets/handoff.en.svg)
+**Before**　One chat had the alerts. Another had the logs. By the time you handed over your shift, you were the only one who knew the whole story.
+
+**Now**　Open Codex and ask Continuo to check overnight alerts against tickets and last week’s investigation. What’s back? What have you already tried? It brings you options. You set the priorities.
+
+<img align="right" src="assets/creator.svg" width="22%" alt="">
+
+### Creators · An editor who knows your audience
+
+**Before**　Every new chat meant explaining your audience and your voice all over again. The first pitch you got back? Last week’s post.
+
+**Now**　Continuo can check your published posts, editorial calendar and reader comments. It can find the follow-up you promised last time and pull up the interview you saved for it.
+
+<img align="right" src="assets/editing.svg" width="22%" alt="">
+
+### Video editors · An edit list you can follow
+
+**Before**　“Bring back the opening from cut two, but keep everything else.” One client note sent you digging through a dozen rounds of feedback.
+
+**Now**　Continuo can turn notes from every round into a single list ordered by timecode. Restore the first eight seconds from cut two, keep the voice-over from cut five and use last night’s approved end credits.
+
+<img align="right" src="assets/finance.svg" width="22%" alt="">
+
+### Finance · Pick up where last month ended
+
+**Before**　Every month you had to teach a new chat how to reconcile the accounts. What happened to last month’s discrepancy? Which receipt was missing? The answers were scattered across spreadsheets and chats.
+
+**Now**　Continuo checks open items against this month’s transactions using the rules you’ve confirmed. It points you to the spreadsheet rows that show which payments cleared and where receipts are still missing.
+
+<img align="right" src="assets/shipping.svg" width="22%" alt="">
+
+### Solo developers · Know when you’re ready to ship
+
+**Before**　Coding, bug fixes and testing each had their own chat. Two weeks later, the code was merged and the tests had run. What held up the release?
+
+**Now**　Continuo can trace the blocker to a concurrency case that slipped through testing. Ask it to cover that case, rerun the suite and pull the changes and results from the project’s task records into one release checklist.
+
+---
+
+<p align="center">
+  <strong>However many chats it takes, Continuo is still your one point of contact.</strong>
+</p>
+
+<p align="center">
+  You used to wonder how much more you could fit into a chat.<br>
+  Now you can ask how much more you want to take on.
+</p>
+
+## Managing a large project over time
+
+### Set up a project workspace
+
+Create a separate [local workspace](docs/guide.md) for each project and open it in Codex. Describe what you want delivered, where to find the materials and what the assistant can handle on its own. It records project goals and acceptance criteria in `PROJECT.md` and your working preferences for this project in `PROFILE.md`. Your source code and other files can stay where they are.
+
+### Long-term project memory
+
+Continuo keeps local summaries of key decisions, their rationale and sources. When plans change, ask the assistant to mark which decision the new one replaces. Months later, you can still [look up the reasoning by topic](docs/memory.md).
+
+**Project memory lives outside the chat.** Each new chat starts with a short brief covering your goals, preferences and open tasks. Codex retrieves more detail as needed, so the project history can keep growing beyond a single context window.
+
+### Cross-chat collaboration
+
+Have the assistant divide the project into milestones and define the scope, deliverables and acceptance criteria for each task. For parallel work, open chats in the same workspace and have each claim a task. Each chat records progress, file locations and test results on the [shared task list](docs/tasks.md).
+
+You can keep one chat for project updates and have Codex pull together progress from the shared task list. A chat taking over an assignment can follow the task record to the actual files, check the work and pick up what remains.
+
+### Delegate execution and review the results
+
+Delegate an entire milestone to Codex and specify which actions need your approval. During an active session, Codex can work through multiple tasks within the permissions you grant. Have it check each deliverable against your criteria, link the files or test results, and record any checks that remain open. You can also see progress in `NOW.md`.
 
 <details>
-<summary>View the demo workspace records (terminal replay in Chinese)</summary>
+<summary>How do chats share progress and protect handoffs?</summary>
 
-The example uses the default summary mode. The workspace holds one decision about seat allocation (`D1`) and one pending test (`T1`). The new chat can look up both records without the original transcript.
+Each workspace follows one project. Chats share the project materials, notes and tasks saved there. You start chats and divide the work in Codex. Continuo doesn’t launch background sessions or automatically sync entire conversations.
 
-![Actual queries in the fictional screening workspace show the seating decision, the pending waitlist test and a count of one summary and zero messages.](assets/desk-replay.svg)
-
-</details>
-
-## Cross-chat collaboration
-
-Open separate Codex chats to write code, update the docs and run tests in parallel. The [shared task list](docs/tasks.md) tracks who owns each task, the next step and the evidence for review. A chat taking over can go straight to the relevant files and check what’s done and what still needs testing.
-
-<a name="software-maintenance"></a>**Fictional example · Order service**　A retry after a timeout can create a duplicate order. The developer has a fix and a passing test. What does a fresh review uncover?
-
-![A fictional order service adds a unique constraint in orders.py. The reviewing chat confirms the sequential retry test passed and identifies concurrent requests as a remaining test case.](assets/review.en.svg)
-
-<details>
-<summary>How did the reviewer spot the missing test?</summary>
-
-Task `T1` points to `orders.py` and `tests/test_orders.py`. The existing `test_serial_retry` waits for the first order to finish before trying again. The reviewer reran it. Both calls returned order ID `1`, and the database held one row.
-
-What if the requests arrive at the same time? The handoff leaves that case open. The next test should use two connections to submit the same `shop_id` and `request_id` concurrently, then check for matching order IDs and a single database row.
-
-Once `order-dev` hands the task to `reviewer`, a stale update can't overwrite the new review record. Version checks protect the task record. You still need to coordinate edits to the source files.
+Task claims, updates and transfers use version checks to keep stale updates from overwriting a newer review. These checks protect task records. You still need to coordinate edits to the same source files.
 
 </details>
 
@@ -59,11 +107,7 @@ You'll need Windows 10 or 11 x64, .NET Framework 4.8 and Codex. The installer in
 
 1. [Download the latest release](https://github.com/wulin-wulin/Continuo/releases/latest) and run `Continuo-Setup-0.5.2.exe`. Choose **新建工作区** (new workspace).
 2. Pick a new or empty local folder. Your project files can stay where they are. By default, the installer asks Codex to open the new folder after setup.
-3. Tell Codex what you're working on and where the files are. Once you've settled on a plan, ask it to record the decision and its rationale, then create a task for anything that still needs checking.
-
-Open a new chat in the same workspace and try this without pasting the earlier conversation.
-
-> Why did we choose that approach? Take over the outstanding check. Start by listing the files to inspect and what counts as a pass.
+3. Give Codex the project brief in your new workspace. The default summary mode supports long-term memory and cross-chat collaboration. Reopen the same folder whenever you return to the project.
 
 If Codex doesn't open, click **在 Codex 中打开** to try again or add the folder containing `PROJECT.md` manually.
 

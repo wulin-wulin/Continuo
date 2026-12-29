@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="192" viewBox="0 0 220 192" role="img">
+  <title>Service monitoring and shift report</title>
+  <defs>
+    <linearGradient id="ink" x2=".72" y2="1">
+      <stop stop-color="#534b97"/><stop offset="1" stop-color="#26204f"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".6" y2="1">
+      <stop stop-color="#ab9bff"/><stop offset=".42" stop-color="#8a75fc"/><stop offset="1" stop-color="#5b46de"/>
+    </linearGradient>
+    <linearGradient id="accent" x2=".86" y2="1">
+      <stop stop-color="#a1f5dc"/><stop offset=".55" stop-color="#39d2b5"/><stop offset="1" stop-color="#159e9e"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".3" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e6e2ff"/>
+    </linearGradient>
+    <radialGradient id="mist">
+      <stop stop-color="#9b84ff" stop-opacity=".4"/><stop offset="1" stop-color="#a392ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#30245d" flood-opacity=".2"/>
+    </filter>
+  </defs>
+  <ellipse cx="108" cy="105" rx="108" ry="87" fill="url(#mist)"/>
+  <ellipse cx="109" cy="103" rx="105" ry="46" transform="rotate(-29 109 103)" fill="none" stroke="#aa9ded" stroke-width="1.5" opacity=".6"/>
+  <path d="M35 37Q37 49 47 50Q37 51 35 63Q33 51 23 50Q33 49 35 37Z" fill="#9887fc"/>
+  <path d="M182 20Q183 28 190 29Q183 30 182 38Q181 30 174 29Q181 28 182 20Z" fill="#39d2b5"/>
+  <circle cx="26" cy="126" r="3" fill="#39d2b5"/>
+  <circle cx="203" cy="80" r="3" fill="#a595f4"/>
+  <g transform="rotate(-7 105 98)" filter="url(#lift)">
+    <rect x="49" y="45" width="125" height="99" rx="16" fill="#4d3fc2"/>
+    <rect x="49" y="38" width="125" height="100" rx="16" fill="url(#violet)"/>
+    <rect x="55" y="44" width="113" height="87" rx="11" fill="url(#ink)"/>
+    <g fill="#c6bfff"><circle cx="67" cy="56" r="2.5"/><circle cx="76" cy="56" r="2.5"/><circle cx="85" cy="56" r="2.5"/></g>
+    <path d="M64 66h95M64 83h95M64 100h95M64 117h95M82 66v51M103 66v51M124 66v51M145 66v51" stroke="#b9abff" opacity=".19"/>
+    <path d="M64 102h16l7-14 9 26 12-42 10 30 8-11 6 6h23" stroke="#8bf5dd" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g transform="rotate(6 149 136)" filter="url(#lift)">
+    <rect x="107" y="109" width="84" height="54" rx="11" fill="#a89ceb"/>
+    <rect x="107" y="105" width="84" height="24" rx="8" fill="url(#paper)"/>
+    <rect x="107" y="134" width="84" height="24" rx="8" fill="url(#paper)"/>
+    <path d="M119 117h28m-28 29h28" stroke="#6454c2" stroke-width="4" stroke-linecap="round"/>
+    <g fill="url(#accent)"><circle cx="178" cy="117" r="5"/><circle cx="178" cy="146" r="5"/></g>
+  </g>
+</svg>
