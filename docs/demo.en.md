@@ -74,6 +74,8 @@ The dialogue above illustrates the handoff. The excerpts below come from actual 
 
 </details>
 
+> **Note**　*Letters from Mistport* is a fictional project created solely to demonstrate how Continuo carries work across chats.
+
 ---
 
 <p align="center">
