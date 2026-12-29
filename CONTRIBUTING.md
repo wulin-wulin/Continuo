@@ -1,6 +1,6 @@
 # 参与 Continuo 的开发与验证
 
-请在完整源码目录中开发。`README.md` 和 `README.en.md` 面向使用者，也随便携包交付。`docs/guide.md` 安装后成为工作区里的 `README.md`，其中的相对链接以安装完成的工作区为准。
+请在完整源码目录中开发。中英文首页、[快速开始](docs/quick-start.md)和[项目演示](docs/demo.md)随便携包交付。`docs/guide.md` 安装后成为工作区里的 `README.md`，其中的相对链接以安装完成的工作区为准。
 
 ![Windows 新建工作区界面，使用虚构示例项目](assets/setup.png)
 

@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -30,21 +31,37 @@ class PackageTests(unittest.TestCase):
         path.write_bytes(text.encode("utf-8"))
         return path
 
+    def check_page_links(self, zipped, page, expected):
+        markdown = zipped.read("Project-Assistant/" + page).decode("utf-8")
+        refs = re.findall(r'(?:src(?:set)?="|href="|\]\()([^"#)]+)', markdown)
+        targets = {
+            posixpath.normpath(posixpath.join(posixpath.dirname(page), ref))
+            for ref in refs
+            if "://" not in ref
+        }
+        self.assertIn("assets/continuo-banner.svg", targets)
+        buttons = [name for name in targets if name.startswith("assets/nav-")]
+        self.assertEqual(len(buttons), 6, page)
+        self.assertEqual(sum("-current" in name for name in buttons), 2, page)
+        for link in expected:
+            self.assertIn(link, targets, page)
+        for target in targets:
+            self.assertEqual(
+                zipped.read("Project-Assistant/" + target),
+                (self.root / target).read_bytes(),
+            )
+
     def test_real_release_installs_from_unpacked_bytes(self):
         for name in release.FILES:
             (self.root / name).write_bytes((SCRIPT.parents[1] / name).read_bytes())
         archive, _ = release.build(self.root)
         dest = self.root.parent / "解压 目录"
         with zipfile.ZipFile(archive) as zipped:
-            for page in ("README.md", "README.en.md"):
-                markdown = zipped.read("Project-Assistant/" + page).decode("utf-8")
-                images = re.findall(r'(?:src="|!\[[^\]]*\]\()(assets/[^")]+)', markdown)
-                self.assertIn("assets/continuo-banner.svg", images)
-                for image in images:
-                    self.assertEqual(
-                        zipped.read("Project-Assistant/" + image),
-                        (self.root / image).read_bytes(),
-                    )
+            pages = ("README", "docs/quick-start", "docs/demo")
+            for base in pages:
+                for ext, alt in ((".md", ".en.md"), (".en.md", ".md")):
+                    links = [other + ext for other in pages if other != base]
+                    self.check_page_links(zipped, base + ext, links + [base + alt])
             zipped.extractall(dest)
         root = dest / "Project-Assistant"
         self.assertTrue((root / "AGENTS.md").is_file())
@@ -111,7 +128,7 @@ class PackageTests(unittest.TestCase):
         )
         with zipfile.ZipFile(archive) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.infolist()), 33)
+            self.assertEqual(len(z.infolist()), 61)
             for name in release.FILES:
                 content = z.read(f"Project-Assistant/{name}")
                 self.assertEqual(content, (self.root / name).read_bytes())

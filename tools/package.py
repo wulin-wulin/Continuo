@@ -10,6 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "Project-Assistant"
+NAV_ASSETS = tuple(
+    f"assets/nav-{page}{state}{size}{lang}.svg"
+    for page in ("overview", "start", "demo")
+    for state in ("", "-current")
+    for size in ("", "-sm")
+    for lang in ("", ".en")
+)
 FILES = (
     "VERSION",
     "AGENTS.md",
@@ -25,8 +32,13 @@ FILES = (
     "scripts/receipts.py",
     "README.md",
     "README.en.md",
+    "docs/quick-start.md",
+    "docs/quick-start.en.md",
+    "docs/demo.md",
+    "docs/demo.en.md",
     "assets/continuo.svg",
     "assets/continuo-banner.svg",
+    *NAV_ASSETS,
     "assets/ops.svg",
     "assets/creator.svg",
     "assets/editing.svg",

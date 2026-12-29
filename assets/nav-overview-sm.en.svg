@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="44" viewBox="0 0 96 44">
+  <title>Overview</title>
+  <style>
+    svg{--base:#ffffff;--line:#e6e5ee;--chip:#efeaff;--edge:#efeaff;--ink:#4c5267;--symbol:#626980;--key:#5d43d9}
+    @media(prefers-color-scheme:dark){svg{--base:#1a1e2a;--line:#343849;--chip:#332b54;--edge:#4d4274;--ink:#c6ccdb;--symbol:#aeb7d1;--key:#c9bcff}}
+  </style>
+  <path d="M96 .5H12.5Q.5 .5 .5 12.5V31.5Q.5 43.5 12.5 43.5H96" fill="var(--base)" stroke="var(--line)"/>
+  <g transform="translate(7.8 14) scale(0.6667)" color="var(--symbol)" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.3C9.35 4.51 6.15 4.13 2.5 4.86v13.4c3.65-.74 6.85-.35 9.5 1.44 2.65-1.79 5.85-2.18 9.5-1.44V4.86C17.85 4.13 14.65 4.51 12 6.3Zm0 0v13.4"/></g>
+  <text x="58.25" y="26.4" text-anchor="middle" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="500" fill="var(--ink)">Overview</text>
+</svg>
